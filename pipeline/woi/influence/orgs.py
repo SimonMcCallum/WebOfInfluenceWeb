@@ -66,6 +66,13 @@ def _gazetteer() -> tuple[list[tuple[re.Pattern, Org]], re.Pattern]:
     return [(rx, org) for _, rx, org in rules], re.compile("|".join(skip), re.I)
 
 
+def gazetteer_names() -> list[tuple[str, str]]:
+    """(alias, canonical name) for every curated outside or public body."""
+    data = yaml.safe_load(GAZETTEER.read_text(encoding="utf-8"))
+    entries = [str(e).split(" | ") for c, es in data.items() if c != "not_external" for e in es]
+    return [(alias.strip(), names[0].strip()) for names in entries for alias in names]
+
+
 def find_curated(text: str) -> list[Org]:
     rules, skip = _gazetteer()
     s = skip.sub(" ", strip_marks(text))

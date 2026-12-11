@@ -23,6 +23,8 @@ def names(title, with_text=""):
     ("Queenstown Chamber of Commerce", "", ["Queenstown Chamber of Commerce"]),
     ("SPEAK: Hutt Valley Chamber of Commerce Business Breakfast", "", ["Hutt Valley Chamber of Commerce"]),
     ("CEO Apatu Farms Limited", "", ["Apatu Farms Limited"]),
+    ("New Zealand Telecommunication Forum members", "", ["NZ Telecommunications Forum"]),
+    ("Merck, Sharpe & Dohme", "", ["Merck Sharp & Dohme"]),
 ])
 def test_finds_the_organisation(title, with_text, expected):
     assert names(title, with_text) == expected
@@ -38,6 +40,8 @@ def test_finds_the_organisation(title, with_text, expected):
     ("Simon Moutter and Matt Crockett", ""),      # people
     ("Microsoft Teams Meeting", ""),
     ("Lakeview School", "Principal"),
+    ("NZ - United Arab Emirates Comprehensive Economic Partnership Agreement", ""),  # a country, not the airline
+    ("Crusaders vs Reds", "Invited guests"),       # a match, not a meeting with the club
     ("discussion on the vector of disease", ""),  # case matters for one-word names
 ])
 def test_leaves_out_what_is_not_an_outside_organisation(title, with_text):

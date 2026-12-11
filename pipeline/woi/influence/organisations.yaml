@@ -170,7 +170,7 @@ business:
   - BlackRock
   - Deloitte
   - KPMG
-  - PwC
+  - PwC | PricewaterhouseCoopers | Price Waterhouse Cooper | PWC
   - Ernst & Young | EY
   - McKinsey
   - Castalia
@@ -178,7 +178,7 @@ business:
   - Chapman Tripp
   - Bell Gully
   - Simpson Grierson
-  - MinterEllisonRuddWatts | Minter Ellison Rudd Watts
+  - MinterEllisonRuddWatts | Minter Ellison Rudd Watts | Minter Ellison Watts | MinterEllison | Minter Ellison
   - Frontier Economics
   - BestStart | Best Start
   - Kindercare
@@ -190,6 +190,148 @@ business:
   - Serviceworks
   - WM New Zealand
   - EnviroWaste | Enviro NZ
+  - Mobil Oil NZ | Mobil
+  - Vitol
+  - Trafigura
+  - Fortescue
+  - Neste
+  - Veolia
+  - Honeywell
+  - Macquarie Group | Macquarie
+  - Transurban
+  - CIMIC
+  - CPB Contractors | CPB
+  - BYD
+  - Jolt | JOLT
+  - ChargeNet
+  - Circle K
+  - Heinz Wattie's | Heinz Watties
+  - IKEA
+  - Kmart | K-Mart
+  - Harvey Norman
+  - Wesfarmers
+  - McDonald's
+  - Mighty Ape
+  - Merck Sharp & Dohme | Merck Sharp and Dohme | Merck, Sharpe & Dohme
+  - Johnson and Johnson
+  - Moderna
+  - Stryker
+  - Medtronic
+  - Danone | Danone Nutricia
+  - Vetlife
+  - Virbac
+  - Mt Cook Alpine Salmon | Mount Cook Alpine Salmon
+  - Akaroa Salmon
+  - CH4 Global
+  - Kelp Blue
+  - Onside Intelligence
+  - Halter
+  - LeaderBrand | Leaderbrand Produce | Leaderbrand
+  - Balle Bros
+  - Seeka
+  - Farmlands
+  - LEVNO
+  - Dairy Goat Co-operative | Dairy Goat Co-op
+  - Pan Pac Forest Products | Pan Pac
+  - Foresta
+  - Golden Bay Cement
+  - James Hardie
+  - Metroglass
+  - Architectural Glass Products
+  - Thermosash
+  - Daikin
+  - Warren and Mahoney
+  - GHD
+  - Willis Bond | WillisBond
+  - Cooper and Company | Cooper and Co
+  - Williams Corporation
+  - Jennian Homes
+  - A1 Homes
+  - Mike Greer Homes
+  - The Wellington Company
+  - Skellerup
+  - Auror
+  - MATTR
+  - Stripe
+  - MYOB
+  - Oracle
+  - Salesforce
+  - Nokia
+  - Netflix
+  - Warner Bros. Discovery | WarnerBrosDiscovery | Warner Bros Discovery
+  - South Pacific Pictures
+  - NZME
+  - CyberCX
+  - Catalyst IT
+  - Citibank
+  - HSBC
+  - S&P Global
+  - Willis Towers Watson
+  - Finity
+  - Fisher Funds
+  - Pie Funds
+  - Resolution Life
+  - Perpetual Guardian
+  - Lloyd's of London | Lloyd's
+  - The Mortgage Hub
+  - Easy Crypto
+  - Valocity
+  - Basis Cleantech
+  - Turners Automotive
+  - Toyota New Zealand | Toyota NZ
+  - Mitsui & Co | Mitsui
+  - Andreessen Horowitz
+  - Hakluyt
+  - Electric Kiwi
+  - Flick Electric | Flick
+  - Helios Energy | Helios
+  - Island Direct
+  - StraitNZ | Strait NZ
+  - Northport
+  - PrimePort Timaru | PrimePort
+  - Napier Port | Napier Ports
+  - Air Chathams
+  - Jetstar
+  - Emirates
+  - Texel Air
+  - Ocean Flyer
+  - Vickers Aircraft
+  - Leonardo Helicopters
+  - Babcock International | Babcock
+  - Fabrum
+  - Stabicraft
+  - Skyline Enterprises | Skyline Skyrides | Skyline Gondola | Skyline Gondala
+  - Christchurch Casino
+  - Radius Care
+  - CHT Care
+  - Align Health
+  - Canopy Imaging
+  - Ventia
+  - Smart Environmental
+  - Re.Group
+  - Mint Innovation
+  - Ecogas
+  - Horizon Oil
+  - Westside Corporation
+  - Marex
+  - Total Utilities
+  - Wendy Pye Publishing
+  - Meredith Connell
+  - Herbert Smith Freehills
+  - Webb Henderson | Web Henderson
+  - BDO
+  - Baker Tilly Staples Rodway
+  - UP Education | Up Education
+  - Le Cordon Bleu
+  - Infometrics
+  - Enerlytica
+  - Southbase Construction | Southbase
+  - Awanui Labs
+  - NZX
+  - Stace Hammond
+  - BUILTsmart | BUILTSmart
+  - Granite Ridge Consulting
+  - Crusaders
 lobbying_firm:
   - Saunders Unsworth | Saunders and Unsworth
   - Sherson Willis
@@ -266,16 +408,16 @@ industry_body:
   - Food and Grocery Council | Food & Grocery | Food and Groceries Council
   - Vaping Industry Association
   - NZ Banking Association | New Zealand Banking Association | NZ Banking Assoc | Bankers Association | NZBA
-  - Financial Services Federation
+  - Financial Services Federation | Financial Service Federation
   - Financial Services Council
   - Insurance Council | ICNZ
   - Insurance Brokers Association
   - Payments NZ
   - INFINZ
   - Corporate Taxpayers Group
-  - NZTech
+  - NZTech | NZ Tech
   - Tech Users Association | TUANZ
-  - NZ Telecommunications Forum | TCF
+  - NZ Telecommunications Forum | TCF | New Zealand Telecommunications Forum | New Zealand Telecommunication Forum | Telecommunications Forum
   - Digital Health Association
   - Medicines New Zealand | Medicines NZ
   - Medical Technology Association | Medical Technology Assn | MTANZ
@@ -283,7 +425,7 @@ industry_body:
   - Consumer Health Products NZ
   - Pharmacy Guild
   - Aged Care Association
-  - Retirement Villages Association
+  - Retirement Villages Association | RVA New Zealand | RVA President
   - Home and Community Health Association
   - GenPro
   - Early Childhood Council
@@ -303,6 +445,73 @@ industry_body:
   - Fintech NZ | FintechNZ
   - Council of Licenced Firearms Owners | COLFO
   - American Chamber of Commerce | AmCham
+  - Tourism Export Council
+  - NZ China Council | New Zealand China Council
+  - NZ US Business Council | NZ-US Business Council | NZ US Council | NZ-US Council
+  - ASEAN NZ Business Council | ASEAN New Zealand Business Council
+  - Japan New Zealand Business Council
+  - NZ Chinese Business Club
+  - Site Safe
+  - HASANZ
+  - Business Leaders' Health and Safety Forum | Business Leaders Health and Safety Forum | Business Leaders Health & Safety Forum
+  - Gas Industry Company
+  - GasNZ
+  - Hydrogen NZ | NZ Hydrogen Council | New Zealand Hydrogen Council
+  - Electrify NZ
+  - Energy Trusts of New Zealand | Energy Trusts of NZ | Energy Trusts New Zealand
+  - FlexForum
+  - ISPANZ
+  - InternetNZ | Internet NZ
+  - WISPA NZ | WispaNZ
+  - Digital Identity NZ | Digital Identity New Zealand | Digitial Identity New Zealand
+  - GS1 NZ | GS1
+  - Regional Tourism New Zealand
+  - Rental Vehicle Association
+  - TAANZ
+  - Bus & Coach Association | Bus and Coach Association
+  - Council of Cargo Owners
+  - CAPEC | Conference of Asia Pacific Express Carriers
+  - NZ Pork | NZPork
+  - NZ Apples and Pears | New Zealand Apples & Pears | New Zealand Apples and Pears | NZ Apples & Pears | Apples & Pears | Apples and Pears
+  - Potatoes NZ | Potatoes New Zealand
+  - Vegetables NZ | Vegetables New Zealand
+  - TomatoesNZ | Tomatoes NZ
+  - Summerfruit NZ | Summerfruit New Zealand
+  - NZ Avocado | Avocado NZ | New Zealand Avocado
+  - New Zealand Winegrowers | NZ Winegrowers
+  - NZ Rock Lobster Industry Council | NZ Rock Lobster Industry | Rock Lobster Industry Council
+  - Seed Industry NZ
+  - NZ Plant Producers | NZPPI
+  - NZ Beekeeping
+  - Rural Contractors NZ | Rural Contractors New Zealand
+  - Infant Nutrition Council
+  - NZ Beverage Council | Beverage Council
+  - Dairy and Business Owners Group
+  - NZ Retail Security Leaders Forum | NZ Retailer Security Leaders Forum
+  - OSPRI
+  - AgriZeroNZ | AgriZero
+  - Biosecurity Business Pledge
+  - Concrete NZ | Concrete New Zealand
+  - OffsiteNZ | Offsite NZ
+  - Plastics NZ | Plastics New Zealand
+  - Packaging Forum
+  - WasteMINZ
+  - MinEx
+  - New Zealand Green Building Council | NZ Green Building Council | NZGBC
+  - Facilities Management New Zealand
+  - Water New Zealand | Water NZ
+  - Independent Schools of New Zealand | Independent Schools of NZ
+  - FAMNZ
+  - North Chamber
+  - Priority One
+  - Heart of the City
+  - Business East Tamaki
+  - Centre for Sustainable Finance
+  - Radio Broadcasting Association
+  - SPADA
+  - Clubs New Zealand | Clubs NZ
+  - Recreation Aotearoa
+  - CHASNZ
 think_tank_or_advocacy:
   - The New Zealand Initiative | NZ Initiative | New Zealand Initiative
   - Taxpayers' Union | Taxpayers Union
@@ -317,8 +526,8 @@ think_tank_or_advocacy:
   - Consumer NZ
   - Greenpeace
   - Forest & Bird | Forest and Bird
-  - Environmental Defence Society
-  - WWF
+  - Environmental Defence Society | EDS
+  - WWF | World Wildlife Fund | World Wildlife
   - SPCA
   - Animal Policy International
   - Action for Smokefree 2025 | Action on Smoking and Health | ASH
@@ -326,14 +535,33 @@ think_tank_or_advocacy:
   - Howard League
   - Sensible Sentencing Trust
   - Transparency International
+  - Rewiring Aotearoa
+  - McGuinness Institute
+  - Home & Family
+  - Environmental Defense Fund
+  - Tony Blair Institute
+  - Centre for Independent Studies
+  - Koi Tū | Koi Tu
+  - Health Coalition Aotearoa
+  - Generation Zero
+  - Gun Control NZ
+  - Save Women's Sport Australasia
+  - Subdivision Advocacy NZ
+  - High Country Accord
+  - Federated Mountain Clubs
+  - Sustainability Council
+  - Stand With Pike
+  - Let Auckland Decide
+  - Tenants Advocate Network
+  - Urban Taskforce | Urban Task Force
 union:
   - Council of Trade Unions | CTU | NZCTU
   - Public Service Association | PSA
   - New Zealand Nurses Organisation | NZNO
   - Association of Salaried Medical Specialists | ASMS
-  - Post Primary Teachers' Association | PPTA
+  - Post Primary Teachers' Association | PPTA | NZPPTA
   - New Zealand Educational Institute | NZEI
-  - E tū | E Tu
+  - E tū | E Tu | ETū | ETu
   - Meat Workers Union | Meatworkers Union
   - Amalgamated Workers Union | Amalgamated Worker's Union | AWUNZ
   - Dairy Workers Union
@@ -345,6 +573,9 @@ union:
   - Corrections Association
   - Air Line Pilots Association
   - Tertiary Education Union
+  - NZ Professional Firefighters' Union | NZ Professional Firefighters Union | Professional Firefighters Union | Professional Firefighters' Union
+  - MERAS
+  - Specialty Trainees of New Zealand | Specialty Trainees of NZ | STONZ
 ngo_or_charity:
   - Age Concern
   - Muslim Association of Canterbury | Muslim Association Canterbury
@@ -354,7 +585,7 @@ ngo_or_charity:
   - Cancer Society
   - Breast Cancer Foundation
   - Bowel Cancer New Zealand | Bowel Cancer NZ
-  - Whānau Āwhina Plunket | Plunket Immunisation
+  - Whānau Āwhina Plunket | Plunket Immunisation | Plunket
   - St John | Hato Hone
   - Wellington Free Ambulance
   - Salvation Army
@@ -374,6 +605,64 @@ ngo_or_charity:
   - Rata Foundation | Rātā Foundation
   - Drug Foundation
   - Royal Society Te Apārangi
+  - UNICEF
+  - World Vision
+  - Philanthropy New Zealand | Philanthropy NZ
+  - InsideOUT
+  - Christians Against Poverty
+  - FinCap | FINCAP
+  - Good Shepherd New Zealand | Good Shepherd NZ
+  - Deaf Aotearoa
+  - Blind Citizens NZ | Blind Citizens
+  - Blind Low Vision NZ
+  - Islamic Women's Council
+  - Multicultural New Zealand | Multicultural NZ
+  - NZ Jewish Council | New Zealand Jewish Council
+  - National Council of Women
+  - NZ Council of Christian Social Services | New Zealand Council of Christian Social Services | NZCCSS
+  - Presbyterian Support
+  - Volunteering New Zealand | Volunteering NZ
+  - Citizens Advice Bureau
+  - Neighbourhood Support
+  - Community Patrols of New Zealand | Community Patrol NZ
+  - Blue Light
+  - KidsCan | Kidscan
+  - Cure Kids
+  - Youthline
+  - Caring Families Aotearoa
+  - Carers NZ
+  - Carers Alliance
+  - ADHD New Zealand | ADHD NZ | ADHD Aotearoa
+  - Rare Disorders NZ | Rare Disorders New Zealand
+  - Diabetes NZ | Diabetes New Zealand
+  - Stroke Aotearoa | Stroke Aotearoa NZ
+  - Leukaemia & Blood Cancer New Zealand
+  - Breast Cancer Aotearoa Coalition
+  - Endometriosis New Zealand
+  - Fertility NZ
+  - Family Planning
+  - Emerge Aotearoa
+  - Housing First Auckland
+  - The Housing Foundation
+  - Coalition to End Women's Homelessness
+  - Abbeyfield
+  - Predator Free 2050
+  - Sea Cleaners
+  - Coastguard New Zealand | Coastguard
+  - Land Search and Rescue
+  - Male Survivors Aotearoa
+  - NZ Collective of Abused in State Care | New Zealand Collective of Abused in State Care
+  - Samaritans | Samaritan's
+  - Gandhi Nivas
+  - Global Women
+  - Paralympics New Zealand | Paralympics NZ
+  - MENZSHED | Menzshed
+  - Edmund Hillary Fellowship
+  - Everybody Eats
+  - Osteoporosis New Zealand | Osteoporosis NZ
+  - PATHA
+  - Ignite Aotearoa
+  - Tū Whakaruruhau
 professional_body:
   - New Zealand Law Society | NZ Law Society | Law Society
   - NZ Bar Association | New Zealand Bar Association
@@ -381,27 +670,57 @@ professional_body:
   - Engineering NZ | Engineering New Zealand
   - Association of Consulting Engineers
   - Planning Institute
-  - Chartered Accountants Australia | CA ANZ
+  - Chartered Accountants Australia | CA ANZ | Chartered Accountants ANZ
   - New Zealand Medical Association
   - Royal New Zealand College of General Practitioners | RNZCGP
   - RANZCP
   - New Zealand Dental Association | NZDA
   - Rural Health Network
+  - Physiotherapy New Zealand | Physiotherapy NZ
+  - Financial Advice New Zealand | Financial Advice NZ
+  - IBANZ
+  - RITANZ
+  - ATAINZ
+  - Secondary Principals' Association | SPANZ
+  - Auckland Primary Principals Association | Auckland Primary Principals' Association
+  - Te Akatea
+  - Nurse Practitioners NZ
+  - Ophthalmology New Zealand
+  - Institute of Finance Professionals
+  - Royal District Nursing Service
 iwi_or_maori_organisation:
   - National Iwi Chairs Forum | National Iwi Chairs | Iwi Chairs Forum | NICF
   - Te Rūnanga o Ngāi Tahu | Te Rūnanga o Ngai Tahu | Ngāi Tahu | Ngai Tahu
   - Waikato-Tainui | Waikato Tainui
-  - Ngāti Whātua Ōrākei
+  - Ngāti Whātua Ōrākei | Ngāti Whātua ō Ōrākei
   - Ngāpuhi | Ngapuhi
   - Ngāti Toa | Ngati Toa
   - Federation of Māori Authorities | FOMA
   - Te Arawa Lakes Trust
   - Whakatohea Māori Trust Board
+  - NZ Māori Council | New Zealand Māori Council
+  - Te Ohu Kaimoana
+  - Te Pūtahitanga o Te Waipounamu
+  - Hapai Te Hauora | Hāpai Te Hauora
+  - Te Rūnanga Nui o Ngā Kura Kaupapa Māori | Te Rūnanga Nui o Kura Kaupapa Māori
+  - Ngā Kura ā Iwi
+  - Waipareira Trust | Te Whānau o Waipareira
+  - Atamira Platform
+education_or_research:
+  - BRANZ
+  - Playcentre Aotearoa
 local_government:
   - Local Government New Zealand | Local Government NZ | LGNZ
   - Taituarā
   - Auckland Transport
   - Tātaki Auckland Unlimited
+  - Wellington Water
+  - Local Government Funding Agency | Local Government Funding Authority
+  - Venture Taranaki
+  - Enterprise Dunedin
+  - ChristchurchNZ | Christchurch NZ
+  - Great South
+  - Northland Inc
 state_owned:
   - KiwiRail | Kiwirail
   - Transpower
@@ -413,9 +732,14 @@ state_owned:
   - Plant & Food Research | Plant and Food Research
   - Pāmu | Landcorp
   - Airways Corporation
+  - Kordia
+  - AsureQuality
+  - Quotable Value
 # Matched first so they are never mistaken for an outside organisation.
 not_external:
   - ASB Classic | ASB Tennis Classic | ASB Polyfest | ASB PolyFest | ASB Classic Men's
   - Microsoft Teams
   - Barfoot & Thompson Auckland Cup
-  - Westpac Rescue
+  - Westpac Rescue | Westpac Helicopters
+  - United Arab Emirates | Emirates Declaration
+  - Crusaders vs | Crusaders v

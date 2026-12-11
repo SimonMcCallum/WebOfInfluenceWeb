@@ -8,7 +8,7 @@ TABLES = [
     "people", "organizations", "donors", "donations", "party_donations", "parliament_memberships",
     "ministerial_roles", "meetings", "meeting_participants", "interest_declarations", "company_roles",
     "securities", "security_prices", "holding_disclosures", "policy_items", "policy_impacts",
-    "candidacies", "politicians", "influence_entities", "influence_activity",
+    "candidacies", "politicians", "influence_entities", "influence_activity", "donor_company_leads",
     "source_documents", "review_tasks",
 ]
 
