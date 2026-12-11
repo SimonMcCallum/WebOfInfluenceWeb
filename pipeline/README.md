@@ -138,6 +138,7 @@ python -m pytest tests
 | `influence_entities`, `v_influence_entities` | Donors, and organisations named in ministerial diaries, with a category |
 | `influence_activity` | One row per donation, loan or diary contact, with its source document |
 | `v_influence_overlap` | Entities that gave to a party and had contact with one of its ministers |
+| `donor_company_leads`, `v_donor_company_leads` | Companies where someone with an individual donor's name is or was a director, officer or shareholder. Unconfirmed |
 
 Limits to keep in mind when reading it:
 
@@ -148,4 +149,9 @@ Limits to keep in mind when reading it:
 - Diary entries with no recognised organisation are listed in `exports/unmatched_meeting_titles.csv`. Add missing names to
   `organisations.yaml` and rebuild.
 - `counts_in_total = 0` marks notices that appear again in an annual return, and rows that were loaded twice.
+- `donor_company_leads` holds questions for a reviewer. A shared name is the only evidence, the rows are never added to a
+  total, and none should be published before someone confirms it from another source. `people_with_name` counts the
+  different holders who fit, `timing` compares the role with the donation years, and `same_name_as_politician` marks donors
+  who are probably MPs or candidates paying their own party. Only companies already in our records are searched, so a
+  donor without a lead may still direct companies.
 - People are matched on name only. Two people with the same name share a record until the review queue separates them.

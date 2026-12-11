@@ -11,6 +11,7 @@ from datetime import datetime
 
 from .. import config
 from ..db import transaction
+from .leads import build_leads
 from .orgs import NOT_EXTERNAL, classify_donor, clean_donor, contact_kind, find_orgs, has_address, name_key
 from .parties import PartyIndex
 
@@ -41,6 +42,7 @@ def build() -> Counter:
                        AND id NOT IN (SELECT entity_id FROM influence_activity)""")
         stats["stale_entities_removed"] = cur.rowcount
         _link_companies(cur, stats)
+        build_leads(cur, stats)
     config.EXPORT_DIR.mkdir(parents=True, exist_ok=True)
     with (config.EXPORT_DIR / "unmatched_meeting_titles.csv").open("w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
@@ -202,6 +204,9 @@ EXPORTS = {
                         ORDER BY party_donations + candidate_donations DESC, meetings DESC""",
     "individual_donors": """SELECT * FROM v_influence_entities WHERE kind='individual'
                             ORDER BY party_donations + candidate_donations DESC""",
+    # Name-only matches for a reviewer to check, strongest first. Not findings.
+    "donor_company_leads_UNCONFIRMED": """SELECT * FROM v_donor_company_leads ORDER BY same_name_as_politician,
+                                          people_with_name, timing, donated DESC, donor, company""",
     "donor_minister_overlap": "SELECT * FROM v_influence_overlap ORDER BY donated DESC",
     "activity": """SELECT a.id, e.name entity, e.kind, e.category, a.activity, a.contact_kind, a.activity_date, a.year, a.amount,
                           a.counts_in_total, p.name politician, pa.name party, a.description, a.match_method, s.url source_url, a.source_page
