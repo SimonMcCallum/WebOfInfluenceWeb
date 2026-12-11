@@ -1,0 +1,14 @@
+# Web of Influence data pipeline
+# Collector-only install (your PC): pip install -r requirements.txt && python -m playwright install chromium
+playwright>=1.47
+requests>=2.31
+pyyaml>=6
+# Server-side parsing/loading
+pdfplumber>=0.11
+pymysql>=1.1
+rapidfuzz>=3.6
+beautifulsoup4>=4.12
+lxml>=5
+openpyxl>=3.1
+# Policy impact extraction (optional; or use local Ollama)
+anthropic>=1.0

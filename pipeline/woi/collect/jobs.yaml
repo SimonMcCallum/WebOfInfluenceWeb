@@ -1,0 +1,88 @@
+# Browser collector jobs — run on a PC with a screen:
+#   python -m woi browse                 # list jobs
+#   python -m woi browse beehive_diaries # crawl; solve any check the site shows, press Enter
+#   python -m woi push                   # send inbox/ to the server
+#
+# crawl jobs:  start_urls → follow links matching `follow` (listing/pagination
+#              pages) → save links matching `download`. Resumable: rerun to
+#              continue; state lives in <WOI_DATA>/collector-state/<job>.json and
+#              links seen-but-not-matched go to <job>.unmatched.txt (send that
+#              file along if a job misses things, so the patterns can be fixed).
+# capture jobs: you browse; every PDF/XLSX/CSV you open or download is kept.
+#
+# source_id must match an id in pipeline/sources.yaml.
+
+jobs:
+  beehive_diaries:
+    description: Ministerial diaries, current government (beehive.govt.nz search facet)
+    source_id: ministerial_diaries
+    start_urls:
+      - "https://www.beehive.govt.nz/search?f%5B0%5D=content_type_facet%3Aministerial_diary&f%5B1%5D=government_facet%3A6700"
+    follow:
+      - 'beehive\.govt\.nz/search\?.*ministerial_diary.*page=\d+'
+      - 'beehive\.govt\.nz/(diary|ministerial-diar(y|ies)|document|release)/'
+    download:
+      - 'beehive\.govt\.nz/sites/default/files/.+\.(pdf|PDF|xlsx|docx)$'
+    max_pages: 400
+    delay_seconds: 2.5
+
+  ec_party_annual_returns:
+    description: Electoral Commission party annual returns (donations & loans), 2023–2025
+    source_id: ec_party_annual_returns
+    start_urls:
+      - "https://elections.nz/democracy-in-nz/political-parties-in-new-zealand/party-donations-and-loans-by-year/"
+      - "https://elections.nz/media-and-news/2026/2025-annual-party-returns"
+      - "https://elections.nz/media-and-news/2025/2024-annual-party-returns"
+    follow:
+      - 'elections\.nz/democracy-in-nz/political-parties.*(donations|loans|returns)'
+      - 'elections\.nz/media-and-news/20\d\d/.*(annual|return|donation)'
+    download:
+      - 'elections\.nz/assets/.+\.(pdf|xlsx|xls|csv)$'
+    max_pages: 120
+
+  ec_donations_over_threshold:
+    description: Party donations over $20k/$30k disclosed within days, loans, protected-source donations
+    source_id: ec_donations_over_20k
+    start_urls:
+      - "https://elections.nz/democracy-in-nz/political-parties-in-new-zealand/donations-exceeding-20000/"
+      - "https://elections.nz/democracy-in-nz/political-parties-in-new-zealand/donations-exceeding-30000/"
+      - "https://elections.nz/democracy-in-nz/political-parties-in-new-zealand/donations-protected-from-disclosure/"
+      - "https://elections.nz/democracy-in-nz/political-parties-in-new-zealand/party-loans-exceeding-30000/"
+    follow:
+      - 'elections\.nz/democracy-in-nz/political-parties-in-new-zealand/(donations|party-loans)'
+    download:
+      - 'elections\.nz/assets/.+\.(pdf|xlsx|xls|csv)$'
+    max_pages: 60
+
+  ec_candidate_returns_2023:
+    description: 2023 candidate donations & expenses returns (fills the 2020/2023 gaps in the DB)
+    source_id: ec_candidate_returns
+    start_urls:
+      - "https://elections.nz/democracy-in-nz/historical-events/2023-general-election/candidate-expenses-donations-and-loans"
+      - "https://elections.nz/democracy-in-nz/historical-events/2020-general-election/candidate-expenses-donations-and-loans"
+    follow:
+      - 'elections\.nz/democracy-in-nz/historical-events/20(20|23)-general-election/candidate-expenses-donations-and-loans\?start=\d+'
+    download:
+      - 'elections\.nz/assets/.+\.(pdf|xlsx|xls|csv)$'
+    max_pages: 120
+
+  select_committee_submissions:
+    description: Who submitted on which bill (54th Parliament) — start from a bill page you care about
+    source_id: select_committee_submissions
+    mode: capture
+    start_urls:
+      - "https://bills.parliament.nz/bills-proposed-laws?lang=en"
+
+  share_prices:
+    description: Download NZX price history CSVs by hand (Yahoo blocks the server)
+    source_id: share_prices
+    mode: capture
+    start_urls:
+      - "https://finance.yahoo.com/quote/%5ENZ50/history/"
+
+  anything:
+    description: Free capture — browse anywhere; every document you open is kept (tag later)
+    source_id: manual_capture
+    mode: capture
+    start_urls:
+      - "about:blank"
