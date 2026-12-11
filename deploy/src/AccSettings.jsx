@@ -1,26 +1,56 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "./auth/AuthProvider";
-import { sendPasswordResetEmail } from "firebase/auth";
-import { auth } from "./firebase";
 import './AccSettings.css';
+
+const API_BASE =
+  (typeof window !== "undefined" && window.__APP_CONFIG__ && window.__APP_CONFIG__.API_BASE) ||
+  "/php-api/index.php";
 
 export default function AccSettings() {
   const { user } = useAuth();
+  const [currentPwd, setCurrentPwd] = useState("");
+  const [newPwd, setNewPwd] = useState("");
+  const [confirmPwd, setConfirmPwd] = useState("");
   const [msg, setMsg] = useState("");
+  const [isError, setIsError] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
   const email = user?.email ?? "";
-  const name = user?.displayName ?? "(no display name)";
+  const name = user?.name || "(no name)";
+  const role = user?.role || "—";
 
-  const sendReset = async () => {
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    setMsg("");
+    setIsError(false);
+    if (newPwd !== confirmPwd) {
+      setIsError(true);
+      setMsg("New password and confirmation do not match.");
+      return;
+    }
+    if (newPwd.length < 8) {
+      setIsError(true);
+      setMsg("New password must be at least 8 characters.");
+      return;
+    }
+    setIsLoading(true);
     try {
-      setIsLoading(true);
-      setMsg("");
-      await sendPasswordResetEmail(auth, email);
-      setMsg("Password reset email sent. Check your inbox.");
-    } catch (e) {
-      setMsg(e.message || "Could not send reset email.");
+      const res = await fetch(`${API_BASE}?route=${encodeURIComponent("/auth/change-password")}`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ current_password: currentPwd, new_password: newPwd }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+      setMsg("Password updated.");
+      setCurrentPwd("");
+      setNewPwd("");
+      setConfirmPwd("");
+    } catch (err) {
+      setIsError(true);
+      setMsg(err.message || "Could not change password.");
     } finally {
       setIsLoading(false);
     }
@@ -30,7 +60,6 @@ export default function AccSettings() {
 
   return (
     <div className="settings-container">
-      {/* Header Section */}
       <div className="settings-header">
         <div className="settings-header-content">
           <h1 className="settings-title">
@@ -43,67 +72,78 @@ export default function AccSettings() {
         </div>
       </div>
 
-      {/* Settings Content */}
       <div className="settings-content">
-        {/* Profile Information Card */}
         <div className="settings-card">
           <div className="card-header">
             <div className="card-icon">👤</div>
             <h2 className="card-title">Profile Information</h2>
           </div>
-          <p className="card-description">
-            Your account details and personal information.
-          </p>
           <div className="profile-info">
             <div className="info-item">
               <span className="info-label">Email Address</span>
               <span className="info-value">{email}</span>
             </div>
             <div className="info-item">
-              <span className="info-label">Display Name</span>
+              <span className="info-label">Name</span>
               <span className="info-value">{name}</span>
+            </div>
+            <div className="info-item">
+              <span className="info-label">Role</span>
+              <span className="info-value">{role}</span>
             </div>
           </div>
         </div>
 
-        {/* Password Management Card */}
         <div className="settings-card">
           <div className="card-header">
             <div className="card-icon">🔒</div>
-            <h2 className="card-title">Password Management</h2>
+            <h2 className="card-title">Change Password</h2>
           </div>
-          <p className="card-description">
-            Manage your account password and security settings.
-          </p>
-          <div className="password-section">
-            <div className="password-info">
-              <p>
-                To change your password, we'll send a secure reset link to <strong>{email}</strong>
-              </p>
+          <form className="password-section" onSubmit={handleChangePassword}>
+            <div className="input-group" style={{ marginBottom: '0.75rem' }}>
+              <label className="input-label" htmlFor="current_password">Current password</label>
+              <input
+                id="current_password"
+                type="password"
+                className="login-input"
+                value={currentPwd}
+                onChange={(e) => setCurrentPwd(e.target.value)}
+                required
+              />
             </div>
-            <button 
-              onClick={sendReset} 
-              className="reset-button"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <>
-                  <span>⏳</span>
-                  Sending...
-                </>
-              ) : (
-                <>
-                  <span>📧</span>
-                  Send Password Reset Email
-                </>
-              )}
+            <div className="input-group" style={{ marginBottom: '0.75rem' }}>
+              <label className="input-label" htmlFor="new_password">New password (min 8 chars)</label>
+              <input
+                id="new_password"
+                type="password"
+                className="login-input"
+                value={newPwd}
+                onChange={(e) => setNewPwd(e.target.value)}
+                required
+                minLength={8}
+              />
+            </div>
+            <div className="input-group" style={{ marginBottom: '0.75rem' }}>
+              <label className="input-label" htmlFor="confirm_password">Confirm new password</label>
+              <input
+                id="confirm_password"
+                type="password"
+                className="login-input"
+                value={confirmPwd}
+                onChange={(e) => setConfirmPwd(e.target.value)}
+                required
+                minLength={8}
+              />
+            </div>
+            <button type="submit" className="reset-button" disabled={isLoading}>
+              {isLoading ? "Saving…" : "Update password"}
             </button>
             {msg && (
-              <div className={`message ${msg.includes('sent') ? 'success' : 'error'}`}>
+              <div className={`message ${isError ? 'error' : 'success'}`}>
                 {msg}
               </div>
             )}
-          </div>
+          </form>
         </div>
       </div>
     </div>
