@@ -82,6 +82,11 @@ def main(argv: list[str] | None = None) -> int:
     co.add_argument("--mps-only", action="store_true", help="collect: only the MP name searches")
     co.add_argument("--companies-only", action="store_true", help="collect: skip the MP name searches")
 
+    inf = sub.add_parser("influence", help="politicians, donors and organisations that meet ministers")
+    inf.add_argument("action", choices=["election", "build", "export"],
+                     help="election: load 2026 candidates and MPs; build: rebuild the register; export: write CSV files")
+    inf.add_argument("--dry-run", action="store_true", help="election: parse and print only")
+
     args = ap.parse_args(argv)
 
     if args.cmd == "migrate":
@@ -149,6 +154,16 @@ def main(argv: list[str] | None = None) -> int:
             from .load.nzx import run as load
             load(parse_years(args.years), codes, pdfs=not args.no_pdfs, prices=not args.no_prices,
                  include_funds=args.include_funds, pdf_years=parse_years(args.pdf_years))
+    elif args.cmd == "influence":
+        if args.action == "election":
+            from .load.election import load_election
+            load_election(dry_run=args.dry_run)
+        elif args.action == "build":
+            from .influence.build import build
+            build()
+        else:
+            from .influence.build import export
+            export()
     elif args.cmd == "companies":
         if args.action == "collect":
             from .collect.companies import collect

@@ -26,3 +26,6 @@ gemini_api_key.txt
 
 # Claude Code session state
 .claude/*.lock
+
+# Test cache
+.pytest_cache/

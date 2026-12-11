@@ -12,3 +12,5 @@ lxml>=5
 openpyxl>=3.1
 # Policy impact extraction (optional; or use local Ollama)
 anthropic>=1.0
+# Tests
+pytest>=8

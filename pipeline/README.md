@@ -119,3 +119,33 @@ or bears costs. Set `WOI_LLM`:
 - `anthropic` — Claude API (`claude-opus-5-5`, PDF read natively, structured
   JSON output). Needs `ANTHROPIC_API_KEY` for this project. ~600 RIS docs is a
   one-off cost worth estimating first with a `--limit 5` run.
+
+## Influence register
+
+One place to look up every politician, and every donor or outside organisation linked to one.
+
+```bash
+python -m woi migrate
+python -m woi influence election   # 2026 candidates and members of the 55th Parliament (Wikipedia)
+python -m woi influence build      # rebuild from loaded returns and diaries; safe to rerun
+python -m woi influence export     # CSV files in ~/woi-data/exports/influence/
+python -m pytest tests
+```
+
+| Table or view | Contents |
+|---|---|
+| `politicians`, `v_influence_politicians` | Everyone who stood from 2011, sat in the 54th or 55th Parliament or held a portfolio |
+| `influence_entities`, `v_influence_entities` | Donors, and organisations named in ministerial diaries, with a category |
+| `influence_activity` | One row per donation, loan or diary contact, with its source document |
+| `v_influence_overlap` | Entities that gave to a party and had contact with one of its ministers |
+
+Limits to keep in mind when reading it:
+
+- New Zealand has no lobbying register. "Contact" means an organisation named in a published ministerial diary. It is not
+  evidence of lobbying, and meetings with other MPs are not published.
+- `category_basis` says how an organisation was identified: `curated` (listed in `influence/organisations.yaml`), `pattern`
+  (an organisation word in the meeting title) or `donor_return`. Nothing is confirmed until a person sets `review_status`.
+- Diary entries with no recognised organisation are listed in `exports/unmatched_meeting_titles.csv`. Add missing names to
+  `organisations.yaml` and rebuild.
+- `counts_in_total = 0` marks notices that appear again in an annual return, and rows that were loaded twice.
+- People are matched on name only. Two people with the same name share a record until the review queue separates them.
