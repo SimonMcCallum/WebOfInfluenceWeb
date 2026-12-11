@@ -1,36 +1,24 @@
-/* Temporary auth token + fetch wrapper for demo usage.
-   This is served by Vite/Dist from public/ and loads before the app.
-   TODO: Replace with a secure token mechanism (e.g., server-issued) before production.
+/* Cookie-session auth: wrap fetch so every API request includes credentials.
+   No Bearer token is set — auth state lives in the httpOnly woi_sid cookie
+   issued by /auth/login. Public GETs work without a session.
 */
 (function () {
-  // Store the demo token on the window for easy inspection; replace later.
-  window.__AUTH_TOKEN__ = window.__AUTH_TOKEN__ || 'changeme-strong-secret';
-
-  var API_BASE = (window.__APP_CONFIG__ && window.__APP_CONFIG__.API_BASE) || '/webofinfluence/api';
-
+  var API_BASE = (window.__APP_CONFIG__ && window.__APP_CONFIG__.API_BASE) || '/php-api/index.php';
   var originalFetch = window.fetch;
-  window.fetch = function(resource, init) {
+
+  window.fetch = function (resource, init) {
     try {
       var url = typeof resource === 'string' ? resource : (resource && resource.url) || '';
-      var shouldAuth =
-        (url && (url.indexOf(API_BASE) === 0 || url.indexOf('/webofinfluence/api') === 0 || url.indexOf('/api') === 0)) ||
-        (typeof resource !== 'string' && resource instanceof Request && resource.url && (resource.url.indexOf(API_BASE) === 0));
+      var isApi =
+        (url && (url.indexOf(API_BASE) === 0 || url.indexOf('/php-api') === 0 || url.indexOf('/api') === 0)) ||
+        (typeof resource !== 'string' && resource instanceof Request && resource.url && resource.url.indexOf(API_BASE) === 0);
 
-      if (shouldAuth) {
+      if (isApi) {
         init = init || {};
-        init.headers = init.headers || {};
-        // Normalize headers into a Headers object then back to plain object so we don't lose existing headers.
-        var hdrs = new Headers(init.headers);
-        if (!hdrs.has('Authorization')) {
-          hdrs.set('Authorization', 'Bearer ' + window.__AUTH_TOKEN__);
-        }
-        // Copy back into a plain object to avoid issues with some environments
-        var out = {};
-        hdrs.forEach(function(v, k) { out[k] = v; });
-        init.headers = out;
+        if (init.credentials == null) init.credentials = 'include';
       }
     } catch (e) {
-      // Non-fatal: fall back to original fetch without header
+      // Non-fatal — fall through to original fetch.
     }
     return originalFetch.call(this, resource, init);
   };

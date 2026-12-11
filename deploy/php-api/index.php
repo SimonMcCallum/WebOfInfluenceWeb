@@ -18,9 +18,9 @@ header('Content-Type: application/json; charset=utf-8');
 
 $CONFIG = [
   'DB_HOST' => getenv('DB_HOST') ?: 'localhost',
-  'DB_USER' => getenv('DB_USER') ?: 'ludog319_kng',
-  'DB_PASS' => getenv('DB_PASSWORD') ?: 'WFoSE!',
-  'DB_NAME' => getenv('DB_NAME') ?: 'ludog319_webofinfluence',
+  'DB_USER' => getenv('DB_USER') ?: null,
+  'DB_PASS' => getenv('DB_PASSWORD') ?: null,
+  'DB_NAME' => getenv('DB_NAME') ?: null,
   'API_TOKEN' => getenv('API_TOKEN') ?: null,
   'API_PROTECT_ALL' => (getenv('API_PROTECT_ALL') === '1'),
 ];
@@ -34,6 +34,9 @@ if (is_file($configFile)) {
     $CONFIG = array_merge($CONFIG, $loaded);
   }
 }
+
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/influence.php';
 
 if (php_sapi_name() !== 'cli') {
   // Basic CORS (safe defaults; same-origin works without this)
@@ -105,8 +108,8 @@ function require_token_if_protected(): void {
 }
 
 function require_token_admin(): void {
-  // Open access: no token required
-  return;
+  // Session-based auth: any admin route requires the 'admin' role.
+  auth_require_role('admin');
 }
 
 function accepts_html(): bool {
@@ -152,8 +155,17 @@ if ($ROUTE === '/index.php') {
   if ($ROUTE === '' || $ROUTE === false) $ROUTE = '/';
 }
 
+// Handle auth endpoints before any gating (login/logout/me are always allowed)
+auth_dispatch($METHOD, $ROUTE);
+
+// Gate non-public requests: writes need editor+, /admin needs admin
+auth_gate_request($METHOD, $ROUTE);
+
 // Protect if needed
 require_token_if_protected();
+
+// Follow-the-money endpoints (influence.php); exits if the route matches
+influence_dispatch($METHOD, $ROUTE);
 
 /** Utilities for Admin CSV upload */
 function is_safe_identifier(string $name): bool {

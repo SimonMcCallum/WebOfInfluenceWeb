@@ -23,3 +23,9 @@ deploy/venv/
 # API Keys
 deploy/php-api/gemini_api_key.txt
 gemini_api_key.txt
+
+# Claude Code session state
+.claude/*.lock
+
+# Test cache
+.pytest_cache/

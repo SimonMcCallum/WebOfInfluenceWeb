@@ -1,0 +1,1328 @@
+# Web of Influence -- data source catalogue
+#
+# Machine-readable list of the sources the pipeline can pull from.
+# The human-readable notes are in Documentation/data_sources.md.
+#
+# Reachability was probed from the home server on
+# 2026-10-11 with:
+#   curl -s -o /dev/null -w '%{http_code} %{size_download} %{redirect_url}' \
+#        -A 'Mozilla/5.0 (X11; Linux x86_64) Chrome/130' --max-time 20 URL
+# The probe counts a page as blocked when it gets a 200 with a tiny body
+# containing "_Incapsula_Resource", a redirect to validate.perfdrive.com
+# (Radware), or a Cloudflare "Just a moment..." 403.
+#
+# fetch_mode:
+#   direct   - plain HTTP from a server works
+#   browser  - bot protection; needs a real headed browser (Playwright, non-headless)
+#   api_key  - needs a registered key or subscription
+#   manual   - needs a human (request access, licence acceptance, paid data, OIA)
+# The `fallback` field records a second route, usually the Wayback Machine.
+#
+# Rule of thumb from the probes: several sites (parliament.nz, dpmc.govt.nz,
+# treasury/budget.govt.nz, elections.nz) block their HTML pages while serving
+# FILE ASSETS directly. The exceptions are elections.nz and beehive.govt.nz,
+# which block their files too:
+#   www3.parliament.nz/media/...                 direct   (HTML pages on www3 blocked)
+#   www.dpmc.govt.nz/sites/default/files/...     direct   (HTML 403)
+#   budget.govt.nz/budget/pdfs/...               direct   (HTML 403)
+#   bills.parliament.nz/download/Paper/<guid>    direct   (HTML is a Blazor shell)
+#   elections.nz/assets/...                      BLOCKED  (Incapsula, use Wayback)
+#   beehive.govt.nz/sites/default/files/...      BLOCKED  (Incapsula, use Wayback)
+#
+# Wayback fallback:
+#   availability: https://archive.org/wayback/available?url=<url>
+#   raw bytes:    https://web.archive.org/web/<timestamp>id_/<url>   (id_ = no toolbar rewrite)
+#   discovery:    https://web.archive.org/cdx/search/cdx?url=<prefix>&matchType=prefix
+#                   &filter=mimetype:application/pdf&collapse=urlkey&fl=original,timestamp
+#   Always filter on mimetype. Some snapshots captured the Incapsula challenge
+#   page instead of the file.
+#
+# Unverified values are marked `unverified: true` or say so in `notes`.
+
+meta:
+  version: 1
+  compiled: 2026-10-11
+  probe_origin: home server
+  context: >
+    54th Parliament (elected 14 Oct 2023). The 2026 general election is
+    scheduled for 7 November 2026, so the House is at the end of its term.
+    Expect new candidate returns, the 2026 $20k donation notices, and a new
+    ministry after the election.
+
+sources:
+
+  # ----------------------------------------------------------------------
+  # 1. ROSTERS: MPs, ministers, portfolios
+  # ----------------------------------------------------------------------
+
+  - id: dpmc_ministerial_list
+    name: Ministerial List (Ministers and their portfolios)
+    publisher: DPMC Cabinet Office
+    category: roster
+    contains: >
+      Official list of Ministers inside and outside Cabinet, support-party
+      ministers, Parliamentary Under-Secretaries, and every portfolio with
+      its associate ministers. Reissued as a new dated PDF after each change.
+    coverage: Every change since 2023 has its own dated PDF (e.g. 26 Jan 2024, 31 May 2025, 27 Jan 2026, 2 Apr 2026, 7 Apr 2026, 13 Aug 2026).
+    urls:
+      index:
+        - https://dpmc.govt.nz/our-business-units/cabinet-office/ministers-and-their-portfolios/ministerial-list   # HTML, 403 Cloudflare
+      examples:
+        - https://www.dpmc.govt.nz/sites/default/files/2026-08/ministerial-list-13-aug-2026.pdf   # 200 258KB (direct)
+        - https://www.dpmc.govt.nz/sites/default/files/2026-04/ministerial-list-07-apr-2026.pdf
+        - https://www.dpmc.govt.nz/sites/default/files/2026-04/ministerial-list-02-apr-2026.pdf
+        - https://www.dpmc.govt.nz/sites/default/files/2026-01/ministerial-list-27-jan-2026.pdf
+        - https://www.dpmc.govt.nz/sites/default/files/2025-05/ministerial-list-31-may-2025.pdf
+        - https://www.dpmc.govt.nz/sites/default/files/2024-01/ministerial-list-26-january-2024.pdf
+      url_pattern: https://www.dpmc.govt.nz/sites/default/files/{YYYY-MM}/ministerial-list-{DD}-{mon}-{YYYY}.pdf   # day/month spelling varies ("26-january-2024" vs "13-aug-2026")
+    format: PDF (text, tabular)
+    access: Download the PDF. Find new versions through web search or a Wayback CDX query on www.dpmc.govt.nz/sites/default/files/ filtered to "ministerial-list".
+    auth: none
+    licence: not stated on the PDF (assume Crown copyright / NZGOAL; verify)
+    cadence: ad hoc (each reshuffle or appointment)
+    fetch_mode: direct
+    fetch_mode_index: browser
+    probe: {url: https://www.dpmc.govt.nz/sites/default/files/2026-08/ministerial-list-13-aug-2026.pdf, result: "200 258125"}
+    parsing: {difficulty: medium, notes: "Two-column table that wraps across pages. pdfplumber table extraction plus some cleanup."}
+    key_fields: [minister_name, rank, cabinet_or_outside, party, portfolio, role (Minister/Associate/Under-Secretary), list_effective_date]
+    reshuffles_known:
+      - {date: 2026-04-07, note: "Announced 2 Apr 2026. Penk and Simmonds joined Cabinet; Bishop became Attorney-General; Upston became Leader of the House; Collins and Reti retired; Brewer and Butterick appointed outside Cabinet. Gazette 2026-vr1908 (resignations), 2026-vr1912 (appointments)."}
+      - {date: 2026-01-27, note: "Ministerial list reissued (details not reviewed)"}
+      - {date: 2025-05-31, note: "Ministerial list reissued (details not reviewed)"}
+      - {date: 2024-01-26, note: "Ministerial list reissued (details not reviewed)"}
+    priority: 1
+
+  - id: nz_gazette_appointments
+    name: New Zealand Gazette (ministerial appointment and resignation notices)
+    publisher: Department of Internal Affairs (NZ Gazette Office)
+    category: roster
+    contains: Formal notices of appointment and resignation of Ministers, with legal dates.
+    coverage: 1993- online
+    urls:
+      index: [https://gazette.govt.nz/]
+      examples:
+        - https://gazette.govt.nz/notice/id/2026-vr1912
+        - https://gazette.govt.nz/notice/id/2026-vr1908
+    format: HTML / PDF
+    access: Notice IDs
+    auth: none
+    licence: not checked
+    cadence: as notices are issued
+    fetch_mode: browser
+    probe: {url: https://gazette.govt.nz/notice/id/2026-vr1912, result: "200 1191 Incapsula challenge"}
+    parsing: {difficulty: low, notes: "Short structured notices"}
+    key_fields: [notice_id, date, minister, portfolio, appointment_or_resignation]
+    priority: 3
+
+  - id: wikipedia_rosters
+    name: Wikipedia rosters for the 54th Parliament and the Sixth National Government
+    publisher: Wikipedia (secondary source)
+    category: roster
+    contains: >
+      MPs with party, electorate or list status, and changes during the term
+      (resignations, by-elections). Ministers and Under-Secretaries with
+      portfolios and dates. Each claim cites official sources.
+    coverage: whole term
+    urls:
+      index:
+        - https://en.wikipedia.org/wiki/54th_New_Zealand_Parliament                  # sections "Members" > "Overview"/"Members", "Changes"
+        - https://en.wikipedia.org/wiki/Sixth_National_Government_of_New_Zealand     # sections "List of executive members" > "Ministers", "Under-Secretaries and Private Secretaries"
+        - https://en.wikipedia.org/wiki/Cabinet_of_New_Zealand
+        - https://en.wikipedia.org/wiki/2026_New_Zealand_general_election
+        - https://en.wikipedia.org/wiki/Shadow_Cabinet_of_Chris_Hipkins
+      api_examples:
+        - "https://en.wikipedia.org/w/api.php?action=parse&page=54th_New_Zealand_Parliament&prop=wikitext&format=json"
+        - "https://en.wikipedia.org/w/api.php?action=parse&page=Sixth_National_Government_of_New_Zealand&prop=sections&format=json"
+    article_titles_verified:
+      exist: ["54th New Zealand Parliament", "Sixth National Government of New Zealand", "Cabinet of New Zealand", "2026 New Zealand general election"]
+      missing: ["Luxon ministry", "List of members of the 54th New Zealand Parliament", "List of New Zealand ministers"]
+    format: HTML / wikitext through the MediaWiki API (JSON)
+    access: MediaWiki API, no key. Send a descriptive User-Agent.
+    auth: none
+    licence: CC BY-SA 4.0
+    cadence: continuous
+    fetch_mode: direct
+    probe: {url: https://en.wikipedia.org/wiki/54th_New_Zealand_Parliament, result: "200 1462281"}
+    parsing: {difficulty: medium, notes: "Wikitable templates. mwparserfromhell, or pandas.read_html on the rendered HTML."}
+    key_fields: [mp_name, party, electorate, list_or_electorate, start_date, end_date, minister_portfolios, wikidata_qid]
+    priority: 2
+
+  - id: parliament_mp_list
+    name: Parliament "Members of Parliament" directory
+    publisher: Office of the Clerk / Parliamentary Service
+    category: roster
+    contains: Official MP list with party, electorate or list status, and roles.
+    urls:
+      index:
+        - https://www.parliament.nz/en/mps-and-electorates/members-of-parliament/
+        - https://www3.parliament.nz/en/mps-and-electorates/members-of-parliament/
+    format: HTML
+    auth: none
+    fetch_mode: browser
+    probe:
+      - {url: https://www.parliament.nz/en/mps-and-electorates/members-of-parliament/, result: "302 -> validate.perfdrive.com (Radware)"}
+      - {url: https://www3.parliament.nz/en/mps-and-electorates/members-of-parliament/, result: "200 118395 'Radware Page' (blocked)"}
+    parsing: {difficulty: low}
+    key_fields: [mp_name, party, electorate, list_flag, roles]
+    notes: Use the Wikipedia roster on the server; use this only to verify.
+    priority: 3
+
+  - id: electoral_commission_results_2023
+    name: 2023 General Election official results (successful candidates, party lists)
+    publisher: Electoral Commission
+    category: roster
+    contains: Elected candidates, electorate and list results, party lists.
+    urls:
+      index:
+        - https://www.electionresults.govt.nz/electionresults_2023/
+        - https://www.electionresults.govt.nz/electionresults_2023/successful-candidates.html   # URL not verified
+    format: HTML / CSV
+    auth: none
+    fetch_mode: browser
+    probe: {url: https://www.electionresults.govt.nz/, result: "403 Cloudflare 'Attention Required'"}
+    priority: 4
+
+  # ----------------------------------------------------------------------
+  # 2. INTERESTS: MPs and Ministers
+  # ----------------------------------------------------------------------
+
+  - id: pecuniary_register
+    name: Register of Pecuniary and Other Specified Interests of Members of Parliament (Summary of annual returns, paper J.7)
+    publisher: Registrar of Pecuniary and Other Specified Interests (Office of the Clerk). Presented to the House.
+    category: interests
+    contains: >
+      One annual summary per MP of the 14 Standing Orders Appendix B categories.
+      Items 1-10 are a snapshot as at 31 January. Items 11-14 cover the flow of
+      interests since the previous return. Gifts over $500 from one source are
+      declared without values. Also contains Appendix B itself.
+    categories:
+      1: Company directorships and controlling interests (cl 5(1)(a))
+      2: Interests in companies and business entities, e.g. shares and bonds (cl 5(1)(b),(2))
+      3: Employment (cl 5(1)(c))
+      4: Interests in trusts (beneficial interests and trusteeships) (cl 5(1)(d))
+      5: Organisations and trusts seeking Government funding (cl 5(1)(e),(3))
+      6: Real property (cl 5(1)(f),(g))
+      7: Retirement schemes (cl 5(1)(h))
+      8: Managed investment schemes (cl 5(1)(i))
+      9: Debts owed to the member (cl 5(1)(j), 5(4), 6, 7)
+      10: Debts owed by the member (cl 5(1)(k), 5(4), 6, 7)
+      11: Overseas travel costs paid by others (cl 8(1)(a),(2))
+      12: Gifts, including hospitality, over $500 (cl 8(1)(b),(3))
+      13: Discharged debts (cl 8(1)(c),(4))
+      14: Payments for activities (cl 8(1)(d),(5))
+    coverage: >
+      Annual since 2005/2006. Returns are as at 31 January, due about 28 Feb,
+      and the summary is tabled in May. 2026 is "the third and final summary
+      for the 54th Parliament". A new Registrar was appointed 19 Jan 2026.
+    urls:
+      index:
+        - https://www3.parliament.nz/en/mps-and-electorates/members-financial-interests/   # HTML, Radware-blocked
+      examples:
+        - https://www3.parliament.nz/media/12156/register-of-pecuniary-and-other-specified-interests-of-members-of-parliament-summary-of-annual-returns-as-at-31-january-2026.pdf   # 200 4.9MB, 80pp, Word-generated text PDF
+        - https://www3.parliament.nz/media/11939/register-of-pecuniary-and-other-specified-interests-of-members-of-parliament-summary-of-annual-returns-as-at-31-january-2025.pdf   # 200 410KB (later upload, probably a corrected version)
+        - https://www3.parliament.nz/media/11765/register-of-pecuniary-and-other-specified-interests-of-members-of-parliament-summary-of-annual-returns-as-at-31-january-2025.pdf   # 200 410KB
+        - https://www3.parliament.nz/media/11133/register-of-pecuniary-and-other-specified-interests-of-members-of-parliament-summary-of-annual-returns-as-at-31-january-2024.pdf   # 200 586KB
+        - https://www3.parliament.nz/media/10239/register-of-pecuniary-and-other-specified-interests-of-members-of-parliament-2023.pdf   # 200 1.1MB
+        - https://bills.parliament.nz/download/Paper/52026a71-3f56-4c89-9373-23e5260a1bc0   # 2018 summary (J.7), 200 direct
+        - https://www.parliament.nz/media/1216/register-of-pecuniary-and-other-specified-interests-2015-summary.pdf   # 2015; www host not tested, try www3
+      related:
+        - https://bills.parliament.nz/v/4/7a8bd0f8-2f7d-4439-ba88-08de1be05573?lang=en   # Registrar's inquiry into Carl Bates MP (J.7B, Nov 2025). Blazor page, browser only.
+    format: PDF (text, not scanned). Layout is per-MP blocks of "Name (Party, Electorate|List)" followed by numbered category headings.
+    access: >
+      Download the media PDFs directly from www3.parliament.nz. The index page is
+      blocked, so find new media IDs with a Wayback CDX query:
+      https://web.archive.org/cdx/search/cdx?url=www3.parliament.nz/media/&matchType=prefix&filter=original:.*pecuniary.*&collapse=urlkey&fl=original
+    auth: none
+    licence: not stated (parliamentary paper; verify reuse terms)
+    cadence: annual (May)
+    fetch_mode: direct
+    fetch_mode_index: browser
+    fallback: "Wayback has copies, e.g. http://web.archive.org/web/20260714101621/https://www3.parliament.nz/media/12156/...2026.pdf"
+    probe:
+      - {url: "https://www3.parliament.nz/media/12156/...-31-january-2026.pdf", result: "200 4909609 %PDF-1.7"}
+      - {url: https://www3.parliament.nz/en/mps-and-electorates/members-financial-interests/, result: "200 118395 Radware page (blocked)"}
+    parsing:
+      difficulty: medium
+      notes: >
+        `pdftotext -layout` gives clean text. Split on MP header lines
+        "^(Rt Hon |Hon |Dr )?Name (Party, Electorate)$", then on category numbers
+        1-14 at line start. Entries look like "Entity – description". Gifts look
+        like "Item – Donor". Travel looks like "Country – purpose. Contributor
+        to travel...: Org". Trust/beneficiary qualifiers appear in parentheses.
+        Watch for page headers and footers and entries that wrap over a page break.
+    key_fields: [mp_name, party, electorate_or_list, year, category_no, category_name, entity_name, description, role_qualifier (trustee/beneficiary/jointly), donor (gifts/travel), country (travel)]
+    priority: 1
+
+  - id: ministerial_conflicts_register
+    name: Ministerial conflicts of interest (proactive release of the Cabinet Office record)
+    publisher: DPMC Cabinet Office
+    category: interests
+    contains: >
+      Transfers of responsibility to another Minister, and standing
+      arrangements not to receive Cabinet papers, made because of a Minister's
+      personal interests. Gives the Minister, the matter or entity, and the
+      arrangement. It does NOT include declarations of interest or ad hoc /
+      short-term arrangements. The Ombudsman has checked it against the
+      Cabinet Office record.
+    coverage: Was annual and is now six-monthly. Releases found cover 1 May 2024 - 31 Dec 2024, 1 Jan - 30 Jun 2025, 1 Jul - 31 Dec 2025 and 1 Jan - 30 Jun 2026.
+    urls:
+      examples:
+        - https://www.dpmc.govt.nz/sites/default/files/2026-09/ministerial-conflicts-of-interest-1jan2026-30jun2026.pdf   # 200 244KB direct
+        - https://www.dpmc.govt.nz/sites/default/files/2026-03/ministerial-conflicts-of-interest-1jul2025-31dec2025.pdf
+        - https://www.dpmc.govt.nz/sites/default/files/2025-09/ministerial-conflicts-of-interest-1jan2025-30jun2025.pdf
+        - https://www.dpmc.govt.nz/sites/default/files/2025-03/ministerial-conflicts-of-interest-1may2024-31dec2024.pdf
+      url_pattern: https://www.dpmc.govt.nz/sites/default/files/{YYYY-MM}/ministerial-conflicts-of-interest-{period}.pdf
+    format: PDF (table)
+    auth: none
+    licence: not stated
+    cadence: six-monthly (published about 2-3 months after each period ends)
+    fetch_mode: direct
+    probe: {url: https://www.dpmc.govt.nz/sites/default/files/2026-09/ministerial-conflicts-of-interest-1jan2026-30jun2026.pdf, result: "200 243761"}
+    parsing: {difficulty: low-medium, notes: "Short table, pdfplumber"}
+    key_fields: [minister, portfolio, matter_or_entity, nature_of_interest, arrangement (transfer/not receive papers), transferee_minister, period]
+    priority: 2
+
+  - id: cabinet_manual
+    name: Cabinet Manual 2023 (ch. 2, Ministers' conflicts of interest, gifts, personal interests)
+    publisher: DPMC Cabinet Office
+    category: interests_rules
+    contains: >
+      The rules, not data. Paragraphs about 2.59-2.83 cover conflicts of
+      interest. Further paragraphs cover gifts and the Minister's declaration
+      of interests to the Cabinet Office. Use it to define fields and to read
+      the conflicts register correctly.
+    urls:
+      index:
+        - https://cabinetmanual.cabinetoffice.govt.nz/            # 301 -> dpmc.govt.nz (403)
+        - https://cabinetmanual.cabinetoffice.govt.nz/2.53        # per-paragraph URLs exist
+        - https://cabguide.cabinetoffice.govt.nz/                 # CabGuide (301 -> dpmc)
+        - https://cabguide.cabinetoffice.govt.nz/sites/default/files/2023-06/co-23-04-proactive-release-cabinet-material-updated-requirements.pdf   # CO (23) 4 proactive release circular
+    format: HTML / PDF
+    auth: none
+    fetch_mode: browser
+    probe: {url: https://cabinetmanual.cabinetoffice.govt.nz/2.53, result: "301 -> www.dpmc.govt.nz/... (403 Cloudflare)"}
+    notes: >
+      There is no public "Register of Ministers' interests" beyond the MPs'
+      pecuniary register and the conflicts release above. Ministers' gifts
+      appear in the pecuniary register (category 12). No separate Cabinet
+      Office gifts register was found. Ministers' travel is in the DIA
+      expenses releases.
+    priority: 4
+
+  # ----------------------------------------------------------------------
+  # 3. MINISTERIAL DIARIES
+  # ----------------------------------------------------------------------
+
+  - id: beehive_ministerial_diaries
+    name: Ministerial diaries (proactive releases on the Beehive)
+    publisher: Each Minister's office, published on beehive.govt.nz (DPMC / Ministerial Services)
+    category: meetings
+    contains: >
+      Monthly summary of each Minister's scheduled ministerial engagements:
+      date, start and finish time, brief description, location,
+      attendees/organisation, portfolio. Personal, party, constituency and
+      parliamentary meetings are excluded, and some items are withheld under
+      OIA grounds. The PM's diary is released here too.
+    coverage: Policy since 2018 (Cabinet minute CAB-18-MIN-0587). Each month should be published within 15 business days of month end. Compliance is patchy, with gaps for some ministers (e.g. Peters) and delays.
+    urls:
+      index:
+        - "https://www.beehive.govt.nz/search?f%5B0%5D=content_type_facet%3Aministerial_diary"
+        - "https://www.beehive.govt.nz/search?f%5B0%5D=content_type_facet%3Aministerial_diary&f%5B1%5D=government_facet%3A6700"   # 6700 appears to be the current government (seen with minister facets 6794-6809 in 2025-26); unverified
+        - "https://www.beehive.govt.nz/search?f%5B0%5D=content_type_facet%3Aministerial_diary&f%5B1%5D=ministers%3A{minister_id}&f%5B2%5D=government_facet%3A6700"
+        - https://www.beehive.govt.nz/ministerial-diaries-full-disclaimer
+      examples:
+        - "https://www.beehive.govt.nz/sites/default/files/2026-06/Hon%20Cameron%20Brewer%20-%20May%202026.pdf"
+        - "https://www.beehive.govt.nz/sites/default/files/2026-06/2026-03%20%28March%29%20-%20Ministerial%20Diary%20-%20Parliamentary%20Under-Secretary%20Simon%20Court.pdf"
+        - "https://www.beehive.govt.nz/sites/default/files/2026-04/Hon%20Chris%20Bishop%20-%20Ministerial%20Diary%20March%202026.pdf"
+        - "https://www.beehive.govt.nz/sites/default/files/2026-02/Prime%20Minister%20proactive%20diary%20release%20-%20Dec%202025.pdf"
+        - "https://www.beehive.govt.nz/sites/default/files/2026-08/Proactive%20Diary%20Release%20-%20Hon%20Nicole%20McKee%20-%20June%202026.pdf"
+      url_pattern: "https://www.beehive.govt.nz/sites/default/files/{YYYY-MM of upload}/{free-text filename}.pdf"
+    filter_how: >
+      Beehive search uses facets: content_type_facet:ministerial_diary,
+      government_facet:<id>, ministers:<id>, issue_date_facet:<year>. File
+      names are inconsistent ("Ministerial Diary", "Proactive Diary Release",
+      "proactive diary", "Diary Summary", or just "<Minister> - <Month YYYY>").
+      Some have no minister name ("June Proactive Diary.pdf"), so take the
+      minister from the search-result page, not the filename.
+    format: PDF. Mostly text tables (date | time | meeting | location | attendees | portfolio). Some are scanned or image PDFs.
+    access: >
+      On the server, Beehive HTML and files both return an Incapsula challenge.
+      Discover through Wayback CDX (about 315 diary-named PDFs captured since
+      2025), e.g.
+      https://web.archive.org/cdx/search/cdx?url=www.beehive.govt.nz/sites/default/files/&matchType=prefix&collapse=urlkey&fl=original&from=2025
+      then grep -i diar. Fetch through web.archive.org/web/<ts>id_/<url>
+      (tested: real %PDF). For completeness, use a headed browser on the
+      faceted search.
+    auth: none
+    licence: not stated (Crown copyright; verify)
+    cadence: monthly per minister
+    fetch_mode: browser
+    fallback: wayback (direct, verified for 2026 diary PDFs)
+    probe:
+      - {url: "https://www.beehive.govt.nz/sites/default/files/2026-06/Hon%20Cameron%20Brewer%20-%20May%202026.pdf", result: "200 1074 Incapsula (blocked)"}
+      - {url: "https://web.archive.org/web/2026id_/https://www.beehive.govt.nz/sites/default/files/2026-04/Hon%20Chris%20Bishop%20-%20Ministerial%20Diary%20March%202026.pdf", result: "%PDF-1.7 (ok)"}
+      - {url: "beehive search page via Wayback", result: "snapshot is the Incapsula challenge, not usable"}
+    parsing:
+      difficulty: high
+      notes: >
+        Every office uses its own template. Use pdfplumber tables, with fallback
+        heuristics on text lines, and OCR (ocrmypdf) for image PDFs. Normalise
+        attendee strings into organisation and person names, then match
+        organisations to NZBN/Companies Office entities. Treat "Overseas
+        travel" rows that only give a number of days as a known gap.
+    key_fields: [minister, month, date, start_time, end_time, description, location, attendees_raw, organisations (list), persons (list), portfolio, withheld_flag]
+    priority: 1
+
+  - id: fyi_oia_requests
+    name: FYI.org.nz OIA requests and responses
+    publisher: FYI (Open Government NZ / Alaveteli)
+    category: meetings / misc
+    contains: >
+      Public OIA requests and agency responses, including diaries that were
+      never proactively released (e.g. "Missing ministerial diaries", "Ministerial
+      Engagements in March 2025"), lobbying correspondence and gift registers
+      of ministerial advisers.
+    urls:
+      index: [https://fyi.org.nz/]
+      examples:
+        - https://fyi.org.nz/request/32354-missing-ministerial-diaries
+        - https://fyi.org.nz/request/30294-proactive-release-of-ministerial-diaries
+        - https://fyi.org.nz/request/30507-correspondence-on-ministerial-diary-releases
+    format: HTML and attached PDFs (also an HTML rendering of each attachment)
+    auth: none (an account is needed to make requests)
+    licence: responses are public records. Check FYI terms.
+    cadence: continuous
+    fetch_mode: direct
+    probe: {url: https://fyi.org.nz/, result: "200 17220"}
+    parsing: {difficulty: medium-high}
+    key_fields: [request_id, authority, title, date, attachments]
+    priority: 5
+
+  # ----------------------------------------------------------------------
+  # 4. ELECTORAL COMMISSION: donations, loans, candidate returns
+  # ----------------------------------------------------------------------
+
+  - id: ec_party_annual_returns
+    name: Party donations and loans, annual returns
+    publisher: Electoral Commission (Te Kaitiaki Take Kōwhiri)
+    category: donations
+    contains: >
+      Each registered party's annual return of donations and loans for the
+      calendar year: donor names and addresses for donations over the
+      threshold, amounts, loans, anonymous and overseas donations, and the
+      auditor's report.
+    thresholds: "Donor disclosed if over $5,000 aggregate per year (2023-2025 returns). Over $6,000 from 1 Jan 2026, first seen in the 2026 returns published in 2027. Audit required if donations exceed $50k or loans exceed $15k."
+    coverage: Returns since 1996 (summaries from 1996-2006 onward). Due 30 April. Published early May (2024 returns on 5 May 2025; 2025 returns on 7 May 2026).
+    urls:
+      index:
+        - https://elections.nz/democracy-in-nz/political-parties-in-new-zealand/party-donations-and-loans-by-year/
+        - https://elections.nz/democracy-in-nz/political-parties/party-donations-and-loans/
+        - https://elections.nz/democracy-in-nz/political-parties/party-donations-and-loans/party-donations-for-the-year-ending-31-december-2023/
+        - https://elections.nz/media-and-news/2026/2025-annual-party-returns
+        - https://elections.nz/media-and-news/2025/2024-annual-party-returns
+      examples:
+        - https://elections.nz/assets/Annual-Returns/2025/Green-Party-Annual-Return-2025.pdf
+        - https://elections.nz/assets/Annual-Returns/2025/NZ-First-Annual-Return-2025.pdf
+        - https://www.elections.nz/assets/Annual-Returns/2024/Labour-Party-Annual-Return-2024.pdf
+        - https://elections.nz/assets/Annual-Returns/2024/ACT-Annual-Return-2024.pdf
+        - https://elections.nz/assets/Annual-Returns/2024/Amended-NZ-First-Annual-Return-2024.pdf
+        - https://elections.nz/assets/Annual-Returns/2024/NZF-Donations-and-Loans-return-Dec-2024-amended-2026.pdf
+        - https://elections.nz/assets/Party-donations-and-loans/2016-returns/2015-party-donations-and-loans-summary.xlsx   # older years have summary spreadsheets
+      url_pattern: "https://elections.nz/assets/Annual-Returns/{year}/{Party}-Annual-Return-{year}.pdf  (2021+); /assets/Party-donations-and-loans/{year+1}-returns/... (older)"
+    format: PDF (filled forms, often scanned or signed, with schedules of donors). Summary XLSX for older years. For recent years, whether a summary spreadsheet exists is unverified.
+    access: >
+      elections.nz HTML and assets both return an Incapsula challenge from the
+      server. Wayback has good copies of most PDFs. Use CDX with
+      filter=mimetype:application/pdf (2,835 PDF/XLSX assets captured since 2024).
+    auth: none
+    licence: not stated (verify)
+    cadence: annual (May), plus amended returns ad hoc
+    fetch_mode: browser
+    fallback: wayback (direct; check mimetype, because some snapshots are the challenge page)
+    probe:
+      - {url: https://elections.nz/assets/Annual-Returns/2025/Green-Party-Annual-Return-2025.pdf, result: "200 212 Incapsula (blocked)"}
+      - {url: "https://web.archive.org/web/20250725015223/https://elections.nz/assets/Annual-Returns/2024/Labour-Party-Annual-Return-2024.pdf", result: "available; the 2025id_ capture returned HTML (challenge), so pick a snapshot with mimetype application/pdf"}
+    parsing: {difficulty: high, notes: "Form layouts vary, some returns are scanned (OCR), and donor schedules run over several pages. Validate that totals reconcile."}
+    key_fields: [party, year, donor_name, donor_address, amount, date_received (if given), donation_type (cash/in-kind/anonymous/overseas), loan_lender, loan_amount, loan_terms, total_donations, amended_flag]
+    priority: 1
+
+  - id: ec_donations_over_20k
+    name: Donations exceeding $20,000 (election-year near-real-time disclosure)
+    publisher: Electoral Commission
+    category: donations
+    contains: >
+      Party donations over $20,000 from one donor (aggregated) received
+      between 1 Jan of election year and the day before the election. Gives
+      donor, party, amount and date received. Each has its own return PDF.
+    rules: "2026: within 20 working days. 2023: within 10 working days (threshold was $30,000 before 2023)."
+    coverage: Election years. 2026 is live (about 54 PDFs captured by Wayback so far). 2023 is at /assets/Donation-returns/2023/.
+    urls:
+      index:
+        - https://elections.nz/democracy-in-nz/political-parties-in-new-zealand/donations-exceeding-20000/
+        - https://elections.nz/democracy-in-nz/political-parties-in-new-zealand/donations-exceeding-30000/      # historical threshold
+        - https://elections.nz/democracy-in-nz/political-parties-in-new-zealand/donations-protected-from-disclosure/
+        - https://elections.nz/democracy-in-nz/political-parties-in-new-zealand/party-loans-exceeding-30000/
+      examples:
+        - https://elections.nz/assets/2026-20k+-donations/J_Ayling_31_August_2026.pdf
+        - https://elections.nz/assets/2026-20k+-donations/P_Vela_17_April_2026.pdf
+        - https://www.elections.nz/assets/Donation-returns/2026-over-20K/P_Mills_8_January_2026.pdf
+        - https://www.elections.nz/assets/Party-donations-and-loans/NZ-First-Loan-2-Nov-2020.pdf    # loan notice example
+      url_pattern: "https://elections.nz/assets/2026-20k+-donations/{Initial}_{Surname}_{D}_{Month}_{YYYY}.pdf"
+    format: HTML table on the index page, plus one PDF form per donation
+    auth: none
+    cadence: rolling during election year
+    fetch_mode: browser
+    fallback: wayback (index page snapshot not available; PDFs partially captured)
+    probe: {url: https://elections.nz/democracy-in-nz/political-parties-in-new-zealand/donations-exceeding-20000/, result: "200 848 Incapsula (blocked)"}
+    parsing: {difficulty: low (HTML table) / medium (PDF forms)}
+    key_fields: [donor_name, party, amount, date_received, date_disclosed]
+    priority: 1
+
+  - id: ec_candidate_returns
+    name: Candidate returns of expenses, donations and loans (general elections and by-elections)
+    publisher: Electoral Commission
+    category: donations
+    contains: >
+      Each electorate candidate's return: election expenses, donations over
+      $1,500 with donor names, overseas donations over $50, and loans. A
+      summary spreadsheet is published alongside the per-candidate PDFs.
+    coverage: "2023 GE (filed by 14 Feb 2024, published Feb 2024, amended through 2024), 2020 GE, earlier GEs, by-elections: 2025 Tāmaki Makaurau, 2023 Port Waikato, 2022 Hamilton West, 2022 Tauranga. The 2026 GE returns will follow in early 2027."
+    urls:
+      index:
+        - https://elections.nz/democracy-in-nz/historical-events/2023-general-election/candidate-expenses-donations-and-loans
+        - "https://elections.nz/democracy-in-nz/historical-events/2023-general-election/candidate-expenses-donations-and-loans?start=20"   # paginated
+        - "https://elections.nz/democracy-in-nz/historical-events/2023-general-election/candidate-expenses-donations-and-loans?Year=2023&Electorate=Waiariki&Party=&action_filter=Apply"
+        - https://elections.nz/democracy-in-nz/historical-events/2023-general-election/party-expenses/
+        - https://elections.nz/democracy-in-nz/historical-events/2023-general-election/registered-promoter-expenses-for-the-2023-general-election/
+        - https://elections.nz/democracy-in-nz/historical-events/2020-general-election-and-referendums/candidate-expenses-and-donations-for-the-2020-general-election/
+        - https://elections.nz/democracy-in-nz/historical-events/2025-tamaki-makaurau-by-election/candidate-expenses-donations-and-loans/
+        - https://www.elections.nz/democracy-in-nz/historical-events/2023-port-waikato-by-election/candidate-expenses/
+        - https://elections.nz/democracy-in-nz/historical-events/2022-hamilton-west-by-election/candidate-expenses-and-donations/
+        - https://elections.nz/democracy-in-nz/historical-events/tauranga-by-election/candidate-expenses-and-donations/
+        - https://elections.nz/media-and-news/2024/candidate-and-third-party-returns
+      examples:
+        - https://elections.nz/assets/pagecomponent-file-files/2023-candidate-returns-updated-24092024.xlsx   # latest summary seen
+        - https://elections.nz/assets/pagecomponent-file-files/2023-candidate-returns-updated-16052024.xlsx
+        - https://elections.nz/assets/pagecomponent-file-files/2020-Candidate-Returns.xlsx
+        - https://elections.nz/assets/candidate-returns/2017-candidate-returns.xlsx
+        - https://elections.nz/assets/2022-Hamilton-West-by-election/Candidate-returns/Tait-Jade-return.pdf
+    format: XLSX summary plus a PDF return per candidate
+    auth: none
+    cadence: once per election, plus amendments
+    fetch_mode: browser
+    fallback: wayback (XLSX summaries captured)
+    probe: {url: https://elections.nz/, result: "200 838 Incapsula (blocked)"}
+    parsing: {difficulty: "low (XLSX summary) / high (PDF donor schedules)"}
+    key_fields: [candidate, party, electorate, total_expenses, total_donations, donor_name, donor_address, amount, loans]
+    priority: 2
+
+  - id: ec_party_expenses_and_misc
+    name: Party election expenses, registered promoter (third party) expenses, party secretary details
+    publisher: Electoral Commission
+    category: donations
+    contains: Party campaign spending by election. Third-party promoters' spending, which identifies lobby and advocacy spenders. A list of party secretaries.
+    urls:
+      examples:
+        - https://elections.nz/democracy-in-nz/historical-events/2023-general-election/party-expenses/
+        - https://elections.nz/assets/pagecomponent-file-files/Party-Secretary-Details-15-September-2026.xlsx
+    format: HTML / XLSX / PDF
+    fetch_mode: browser
+    fallback: wayback
+    priority: 5
+
+  # ----------------------------------------------------------------------
+  # 5. COMPANIES, CHARITIES, SOCIETIES
+  # ----------------------------------------------------------------------
+
+  - id: companies_register_web
+    name: NZ Companies Register (public web search and company pages)
+    publisher: Companies Office (MBIE)
+    category: corporate
+    contains: >
+      Company details, directors (full legal name, residential address,
+      appointment date, consent form), shareholdings by allocation (number of
+      shares, %, holder name and address), addresses, documents (annual
+      returns, constitutions, historic filings) and NZBN. For listed or
+      "extensive shareholding" companies only the largest parcels are shown
+      (e.g. Fonterra 1166320: 10 allocations shown).
+    urls:
+      index:
+        - https://app.companiesoffice.govt.nz/companies/app/ui/pages/companies/search?q={name}
+        - https://app.companiesoffice.govt.nz/companies/app/ui/pages/individual/search?mode=standard&type=entities&q={person}   # director/shareholder name search
+      examples:
+        - https://app.companiesoffice.govt.nz/co/1166320     # 302 to company page
+        - https://app.companiesoffice.govt.nz/companies/app/ui/pages/companies/1166320/detail
+        - https://app.companiesoffice.govt.nz/companies/app/ui/pages/companies/1166320/directors
+        - https://app.companiesoffice.govt.nz/companies/app/ui/pages/companies/1166320/shareholdings
+    format: HTML (server-rendered, scrapable)
+    auth: none
+    licence: Companies Office terms of use (check before bulk scraping; bulk data and API are the sanctioned routes)
+    cadence: live
+    fetch_mode: direct
+    probe:
+      - {url: https://app.companiesoffice.govt.nz/companies/app/ui/pages/companies/1166320/directors, result: "200 278797 real content"}
+      - {url: "https://app.companiesoffice.govt.nz/companies/app/ui/pages/individual/search?mode=standard&type=entities&q=luxon", result: "200 338519"}
+    parsing: {difficulty: medium, notes: "HTML scraping with BeautifulSoup. Rate-limit politely. The Documents tab (annual returns) has a URL pattern that has not been verified."}
+    # Implemented by woi/collect/companies.py + woi/load/companies.py (`woi companies collect|load`).
+    # Raw pages are stored under source_id `companies_register`. Verified 2026-10-11: searches need
+    # mode=standard (company: ...&advancedPanel=false&limit=50; people: q="First Last"&roleType=ALL,
+    # limit=200 honoured, "Christopher Luxon" style queries work, single tokens match surnames).
+    # The web shareholdings tab has current allocations only; former holdings appear only in the
+    # people search ("Former Shareholder").
+    store_source_id: companies_register
+    key_fields: [company_number, nzbn, name, status, incorporation_date, director_name, director_address, appointment_date, ceased_date, shareholder_name, allocation_shares, allocation_pct]
+    priority: 1
+
+  - id: companies_bulk_data
+    name: Companies Office / NZBN bulk data (monthly)
+    publisher: Companies Office (MBIE)
+    category: corporate
+    contains: >
+      Monthly public extract of the Companies Register (JSON and CSV, 19 CSV
+      files as of the 1 Apr 2026 help guide: core company data, directors,
+      addresses, industry classification, ABN and more, joined on NZBN) and
+      the NZBN register (JSON). Private (suppressed) data is excluded. Whether
+      shareholdings are included is NOT verified; check the help guide.
+    urls:
+      index:
+        - https://www.companiesoffice.govt.nz/data-services/ways-to-get-our-data/
+        - https://companiesoffice.govt.nz/data-services/ways-to-get-our-data/request-access-to-bulk-data
+        - https://www.companiesoffice.govt.nz/data-services/ways-to-get-our-data/bulk-data-help-guide/
+        - https://nzbn.govt.nz/using-the-nzbn/nzbn-services/bulk-data
+    format: ZIP of CSV / JSON, hosted on Box.com
+    access: Request access (form). A Box.com share link follows. Download monthly.
+    auth: registration (free)
+    licence: check the terms given with access
+    cadence: monthly
+    fetch_mode: manual
+    probe: {url: https://www.companiesoffice.govt.nz/data-services/ways-to-get-our-data/, result: "200 74688 (real page)"}
+    parsing: {difficulty: low}
+    key_fields: [nzbn, company_number, entity_name, status, director_full_name, director_appointment_date, address]
+    priority: 1
+
+  - id: nzbn_api
+    name: NZBN API v5
+    publisher: MBIE (api.business.govt.nz)
+    category: corporate
+    contains: Entity search and details for every NZBN entity (companies, trusts, partnerships, sole traders, public sector), including roles, addresses, history and change events/watchlists. The portal says full company shareholding details come through this API.
+    urls:
+      index:
+        - https://portal.api.business.govt.nz/api/nzbn
+        - https://portal.api.business.govt.nz/apis
+      endpoints:
+        - "GET https://api.business.govt.nz/gateway/nzbn/v5/entities?search-term={q}"   # 401 without key (host verified)
+        - "GET https://api.business.govt.nz/gateway/nzbn/v5/entities/{nzbn}"
+        - "sandbox: https://api.business.govt.nz/sandbox/nzbn/v5/..."               # 401 without key
+    format: JSON
+    auth: "Subscription key in header Ocp-Apim-Subscription-Key. Sign up at portal.api.business.govt.nz and subscribe to the 'NZBN API' product (may need approval). Free. OAuth2 is only needed for writes or private data."
+    licence: portal terms
+    cadence: live
+    fetch_mode: api_key
+    probe: {url: "https://api.business.govt.nz/gateway/nzbn/v5/entities?search-term=fonterra", result: "401 missing subscription key"}
+    parsing: {difficulty: low}
+    key_fields: [nzbn, entityName, entityStatus, roles (directors and shareholders), registeredAddress, tradingNames, history]
+    priority: 1
+
+  - id: companies_entity_role_search_api
+    name: Companies Entity Role Search API (v3)
+    publisher: MBIE (api.business.govt.nz)
+    category: corporate
+    contains: Search by person or organisation name for director (DIR) and/or shareholder (SHR) roles across all companies. Returns every company each match holds roles in. This is the key person-to-company linker for MPs and donors.
+    urls:
+      index: [https://portal.api.business.govt.nz/api/companies-entity-role-search]
+      endpoints: ["query params: name (>=2 chars), role-type=DIR|SHR|ALL, registered-only, page, page-size. Base path NOT verified (a guessed /gateway/companies/entity-role-search/v3/search returned 404)."]
+    format: JSON (XML legacy)
+    auth: "Subscription key (portal sign-up, subscribe to 'Companies Entity Role Search API' product; support team may ask for more info before approving)"
+    fetch_mode: api_key
+    priority: 1
+
+  - id: companies_disqualified_directors
+    name: Banned / disqualified directors (Companies Disqualified Director Search)
+    publisher: Companies Office
+    category: corporate
+    contains: Persons the Registrar knows are prohibited from being directors or managing companies. Undischarged bankrupts are NOT included (check the Insolvency registers).
+    urls:
+      index:
+        - https://portal.api.business.govt.nz/api/companies-disqualified-director-search   # 200 (API doc)
+      web_search: "Companies Office banned-director web search exists; exact URL not verified"
+    format: JSON (API) / HTML
+    auth: subscription key for the API
+    fetch_mode: api_key
+    probe: {url: https://portal.api.business.govt.nz/api/companies-disqualified-director-search, result: "200 15820"}
+    priority: 5
+
+  - id: charities_register_odata
+    name: Charities Register OData service
+    publisher: Charities Services (DIA)
+    category: civil_society
+    contains: >
+      Every registered and deregistered charity (Organisations/Groups), officers
+      (Officers, vOfficerOrganisations with name, position, appointment date,
+      banned-director flags), annual returns (AnnualReturn, GrpOrgAllReturns,
+      GrpOrgLatestReturns with income, expenditure, government funding),
+      and AnnualReturnCloseRelationshipTransaction (related-party
+      transactions). Also activities, sectors, beneficiaries and sources of funds.
+    urls:
+      index:
+        - https://www.odata.charities.govt.nz/
+        - "https://www.odata.charities.govt.nz/$metadata"
+        - https://charities.govt.nz/charities-in-new-zealand/the-charities-register/open-data   # HTML, Cloudflare 403
+        - https://www.charities.govt.nz/__data/assets/pdf_file/0023/148352/Charities-OData-ERD.pdf
+      examples:
+        - "https://www.odata.charities.govt.nz/vOfficerOrganisations?$top=2&$format=json"
+        - "https://www.odata.charities.govt.nz/Organisations?$top=1&$format=json"
+        - "https://register.charities.govt.nz/CharitiesRegister/ViewCharity?accountId={guid}"
+    format: OData v2 (JSON with $format=json, or Atom XML)
+    access: "No key. 1,000-row default limit; $returnall=true overrides it. Supports $filter, $select, $top, $skip."
+    auth: none
+    licence: not verified (open-data page is Cloudflare-blocked from server)
+    cadence: live
+    fetch_mode: direct
+    probe:
+      - {url: "https://www.odata.charities.govt.nz/$metadata", result: "200 125570"}
+      - {url: "https://www.odata.charities.govt.nz/vOfficerOrganisations?$top=2&$format=json", result: "200 6709"}
+    parsing: {difficulty: low}
+    key_fields: [CharityRegistrationNumber, NZBNNumber, Name, OfficerId, FullName, PositioninOrganisation, PositionAppointmentDate, LastDateAsAnOfficer, BannedDirector, government_grants (AnnualReturn), related_party_transactions]
+    priority: 2
+
+  - id: incorporated_societies_register
+    name: Incorporated Societies Register
+    publisher: Companies Office
+    category: civil_society
+    contains: Societies under the 2022 Act (and legacy 1908 Act records), current and former officers, documents. Useful for industry associations, lobby groups and sports bodies.
+    urls:
+      index:
+        - https://is-register.companiesoffice.govt.nz/
+        - https://is-register.companiesoffice.govt.nz/search/
+        - https://is-register.companiesoffice.govt.nz/help-centre/searching-the-incorporated-societies-register/how-to-search
+    format: HTML
+    auth: none
+    fetch_mode: direct
+    probe: {url: https://is-register.companiesoffice.govt.nz/, result: "200 150647 (real page; contains Incapsula script tag but not challenged)"}
+    notes: No public API for societies was found. Societies may appear in NZBN bulk data and API (verify).
+    parsing: {difficulty: medium}
+    key_fields: [society_number, nzbn, name, status, officer_name, officer_role, appointed, ceased]
+    priority: 4
+
+  # ----------------------------------------------------------------------
+  # 6. NZX / MARKETS
+  # ----------------------------------------------------------------------
+
+  - id: nzx_issuers_and_announcements
+    name: NZX listed issuers, company pages and announcements
+    publisher: NZX Ltd
+    category: markets
+    contains: >
+      Main board instrument list. Per-company pages embed Next.js
+      __NEXT_DATA__ JSON with directors (personId, names, start/end dates),
+      shares issued, dividends, auditor, solicitor and registry. Announcements
+      include directors'/senior managers' Ongoing Disclosure Notices
+      (insider dealings, type SHINTR), Substantial Product Holder (SPH)
+      notices, and annual reports (which carry top-20 shareholder lists).
+    coverage: The market-wide feed shows only the last 200 announcements. Per-company pages hold history. Attachments older than 7 years are not available. Deeper search through data@nzx.com (commercial).
+    urls:
+      index:
+        - https://www.nzx.com/markets/NZSX                        # listed instruments
+        - https://www.nzx.com/markets/NZSX/announcements          # last 200, all issuers
+        - https://www.nzx.com/companies/{CODE}                     # e.g. /companies/FPH
+        - https://www.nzx.com/companies/{CODE}/announcements
+        - https://www.nzx.com/instruments/{CODE}
+      examples:
+        - https://www.nzx.com/announcements/465405                 # Ongoing Disclosure Notice
+        - https://api.nzx.com/public/announcement/465405/attachment/459899/465405-459899.pdf   # attachment, 200 direct
+      url_pattern_attachment: https://api.nzx.com/public/announcement/{id}/attachment/{attachmentId}/{id}-{attachmentId}.pdf
+    format: HTML with embedded JSON (__NEXT_DATA__); PDF attachments
+    access: Scrape pages and parse __NEXT_DATA__. The api.nzx.com JSON endpoints return 403 "Access denied"; only the attachment PDFs are public.
+    auth: none (web). NZX Data feeds are commercial.
+    licence: NZX website terms (commercial reuse restricted; check)
+    cadence: real-time
+    fetch_mode: direct
+    probe:
+      - {url: https://www.nzx.com/markets/NZSX/announcements, result: "200 706783 (200 announcement links)"}
+      - {url: https://www.nzx.com/companies/FPH, result: "200 106482"}
+      - {url: https://api.nzx.com/public/announcement/465405, result: "403 JSON Access denied"}
+    parsing:
+      difficulty: "low (JSON) / medium-high (ODN and SPH PDF forms, top-20 tables in annual reports)"
+    key_fields: [issuer_code, announcement_id, type (SHINTR/SECISSUE/MKTUPDTE...), title, datetime, director_name, relevant_interest_before, after, consideration, sph_holder, sph_pct_before_after]
+    priority: 2
+
+  - id: share_prices
+    name: Share price history for NZX tickers
+    publisher: various (Yahoo Finance, Stooq, NZX Data, Alpha Vantage)
+    category: markets
+    contains: Daily OHLCV for {TICKER}.NZ
+    urls:
+      examples:
+        - "https://query1.finance.yahoo.com/v8/finance/chart/FPH.NZ?range=1mo&interval=1d"
+        - "https://stooq.com/q/d/l/?s=fph.nz&i=d"
+        - "https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=FPH.NZ&apikey={key}"
+    format: JSON / CSV
+    fetch_mode: browser
+    probe:
+      - {url: "query1/query2.finance.yahoo.com v8 chart", result: "429 Too Many Requests (repeated; this IP appears rate-limited)"}
+      - {url: "stooq.com CSV", result: "200 796 JS proof-of-work challenge (blocked)"}
+      - {url: "alphavantage demo key", result: "200 220 (error stub; needs a real free key; .NZ coverage unverified)"}
+      - {url: https://www.nzx.com/instruments/FPH, result: "200 (no price history embedded; dividends only)"}
+    notes: >
+      No reliable server route was found. Options: (a) Alpha Vantage or
+      another key-based API (register, check .NZ coverage); (b) occasional
+      headed-browser download from Yahoo; (c) NZX Data (paid). Price history
+      is low priority for "follow the money".
+    priority: 8
+
+  - id: fonterra_shareholding
+    name: Fonterra co-operative shareholding (farmer MPs)
+    publisher: Fonterra / Companies Office / NZX (FSF)
+    category: markets
+    contains: >
+      Fonterra Co-operative Group Ltd (company 1166320) has 1,609,190,555
+      shares. The Companies Register shows only the top parcels (e.g. Fonterra
+      Farmer Custodian Ltd 6.67%). The full farmer share register is not public.
+      MPs who are farmer-suppliers declare Fonterra shares in pecuniary
+      register category 2 (and farm companies in category 1). The Fonterra
+      Shareholders' Fund trades on NZX as FSF.
+    urls:
+      index:
+        - https://app.companiesoffice.govt.nz/companies/app/ui/pages/companies/1166320/shareholdings
+        - https://www.fonterra.com/nz/en/investors.html
+        - https://www.nzx.com/companies/FSF
+    format: HTML
+    fetch_mode: direct
+    probe: {url: https://www.fonterra.com/nz/en/investors.html, result: "200 83411"}
+    notes: Get MP-level Fonterra holdings from the pecuniary register and from Companies Office records of the MP's farm companies, which may hold supply shares.
+    priority: 6
+
+  - id: asic_company_dataset
+    name: ASIC Company Dataset (Australia)
+    publisher: ASIC via data.gov.au
+    category: corporate
+    contains: All Australian companies (name, ACN, ABN, type, class, status, registration date). NO directors or shareholders (those need paid ASIC extracts). Useful for NZ-linked ASX entities and for "Overseas ASIC company" records in the NZ register.
+    urls:
+      index:
+        - https://www.data.gov.au/data/dataset/asic-companies
+        - https://www.asic.gov.au/online-services/search-asic-registers/data-gov-au
+        - https://data.gov.au/data/dataset/7b8656f9-606d-4337-af29-66b89b2eeefb/resource/9430b6b2-b28c-4b1a-a58a-a88b54912853/download/company-dataset-help-file.pdf
+    format: ZIP containing a tab-delimited ".csv"
+    auth: none
+    licence: CC BY 3.0 AU
+    cadence: weekly (Tuesday)
+    fetch_mode: direct
+    probe: {url: https://www.data.gov.au/data/dataset/asic-companies, result: "200 501799"}
+    priority: 7
+
+  # ----------------------------------------------------------------------
+  # 7. LAND & FOREIGN INVESTMENT
+  # ----------------------------------------------------------------------
+
+  - id: oio_decisions
+    name: Overseas Investment Office decisions
+    publisher: LINZ / Overseas Investment Office
+    category: investment
+    contains: Summaries of consents granted or declined since 2005, with case number, applicant, decision date, investors, land or business, consideration and the decision-maker (some are ministerial decisions). Separate exemptions register.
+    urls:
+      index:
+        - https://www.linz.govt.nz/our-work/overseas-investment-regulation/decisions
+        - "https://www.linz.govt.nz/our-work/overseas-investment-regulation/decisions?page={n}"
+        - https://www.linz.govt.nz/guidance/overseas-investment/apply-consent-variation-or-exemption/application-forms-and-information-sheets/exemptions-need-consent/registers-exemptions
+      examples:
+        - https://www.linz.govt.nz/our-work/overseas-investment-regulation/decisions/2026-09/202600515
+      url_pattern: https://www.linz.govt.nz/our-work/overseas-investment-regulation/decisions/{YYYY-MM}/{case_number}
+    format: HTML
+    auth: none
+    cadence: monthly (last working day / last Thursday)
+    fetch_mode: direct
+    probe: {url: https://www.linz.govt.nz/our-work/overseas-investment-regulation/decisions, result: "200 158311"}
+    parsing: {difficulty: low-medium}
+    key_fields: [case_number, applicant, decision_date, outcome, investors, country, asset, consideration, decision_maker]
+    priority: 5
+
+  - id: linz_property_titles
+    name: LINZ property titles (with and without owners)
+    publisher: Toitū Te Whenua LINZ, LINZ Data Service
+    category: property
+    contains: >
+      Layer 50804 "NZ Property Titles" has no owners and is open. Layers 50805
+      "NZ Property Titles Including Owners" and 50806 "NZ Property Title
+      Owners" are restricted and need acceptance of the LINZ Licence for
+      Personal Data (Privacy Act applies). Titles held through trusts or
+      companies show the trustee or company, not the beneficiary.
+    urls:
+      index:
+        - https://data.linz.govt.nz/layer/50804-nz-property-titles/
+        - https://data.linz.govt.nz/layer/50805-nz-property-titles-including-owners/
+        - https://www.linz.govt.nz/products-services/data/types-linz-data/property-ownership-and-boundary-data
+    format: WFS / GeoPackage / CSV via LDS export (API key)
+    auth: "LDS account + API key (free). Restricted owner layers need a licence application and acceptance."
+    licence: "50804: open (verify CC BY 4.0). 50805/50806: LINZ Licence for Personal Data 2.x"
+    cadence: weekly
+    fetch_mode: manual
+    probe: {url: https://data.linz.govt.nz/layer/50805-nz-property-titles-including-owners/, result: "200 12160 (SPA shell)"}
+    notes: >
+      Feasibility: matching MP-declared "rental property – Tauranga" entries to
+      titles is weak, because the register gives only a locality. Use
+      owner-name matching only with the restricted licence and a privacy
+      assessment. Treat this as a later phase.
+    priority: 7
+
+  # ----------------------------------------------------------------------
+  # 8. PARLIAMENT: bills, Hansard, votes, submissions
+  # ----------------------------------------------------------------------
+
+  - id: bills_parliament
+    name: bills.parliament.nz (Bills and Laws, papers, select committee documents)
+    publisher: Office of the Clerk
+    category: legislative
+    contains: Bills and their stages, select committee reports, submissions and advice (bill page "?Tab=sub"), presented papers (e.g. pecuniary register J.7, Registrar inquiries J.7B).
+    urls:
+      index:
+        - https://bills.parliament.nz/
+        - "https://bills.parliament.nz/bills-proposed-laws?lang=en"
+      examples:
+        - "https://bills.parliament.nz/v/4/7a8bd0f8-2f7d-4439-ba88-08de1be05573?lang=en"
+        - https://bills.parliament.nz/download/Paper/52026a71-3f56-4c89-9373-23e5260a1bc0
+      url_pattern_download: https://bills.parliament.nz/download/Paper/{guid}
+    format: Blazor Server app (content over a SignalR websocket). Downloads are PDF.
+    access: >
+      Every HTML URL returns the same 10,700-byte shell, so a browser is
+      needed to list items and get document GUIDs. /download/... URLs are
+      direct. sitemap.xml is empty. No public JSON API was found.
+    auth: none
+    fetch_mode: browser
+    fetch_mode_downloads: direct
+    probe:
+      - {url: "https://bills.parliament.nz/bills-proposed-laws?lang=en", result: "200 10700 (identical shell)"}
+      - {url: https://bills.parliament.nz/download/Paper/52026a71-3f56-4c89-9373-23e5260a1bc0, result: "200 1186105 PDF"}
+    priority: 3
+
+  - id: select_committee_submissions
+    name: Select committee submissions and advice
+    publisher: Office of the Clerk (select committees)
+    category: legislative
+    contains: Every published submission on a bill (submitter name or organisation, PDF), departmental advice, and committee reports. Shows which companies and lobby groups submitted on which bill.
+    urls:
+      examples:
+        - "https://bills.parliament.nz/... bill page with ?Tab=sub"
+        - https://www.parliament.nz/resource/en-NZ/54SCEDSI_ADV_0c47c514-8c0c-42e8-c66e-08dc528ef3f3_EDSI1041/a7151fdad3297f9b1f6bee3f0a269bb3345d4b97
+      url_pattern: "https://www.parliament.nz/resource/en-NZ/{Parl}SC{CMTE}_{EVI|ADV}_{guid}_{CMTE}{n}/{hash}"
+    format: HTML listings + PDF documents
+    auth: none
+    fetch_mode: browser
+    probe: {url: "www.parliament.nz/resource/en-NZ/54SC... (and www3)", result: "Radware blocked on both hosts"}
+    fallback: Wayback has some /resource/ captures (CDX prefix www.parliament.nz/resource/en-NZ/54SC)
+    parsing: {difficulty: "medium (listing) / high (free-text PDFs; usually only metadata needed)"}
+    key_fields: [bill, committee, submitter_name, submitter_org, date, doc_url, evidence_or_advice]
+    priority: 3
+
+  - id: hansard_and_votes
+    name: Hansard (debates), party votes and personal (conscience) votes
+    publisher: Office of the Clerk / Hansard
+    category: legislative
+    contains: Full debate transcripts. Party votes (party-level counts) and personal votes (named MPs) are recorded in Hansard and the Journals.
+    urls:
+      index:
+        - https://www.parliament.nz/en/pb/hansard-debates/rhr/
+        - https://voted.nz/   # third party, only 50th-52nd Parliaments, no API
+    format: HTML
+    auth: none
+    fetch_mode: browser
+    probe:
+      - {url: https://www3.parliament.nz/en/pb/hansard-debates/rhr/, result: "302 -> validate.perfdrive.com (blocked)"}
+      - {url: https://voted.nz/, result: "200 9778 (stale coverage)"}
+    notes: No machine-readable votes API exists. A data.govt.nz request for one remains open. Most votes are party votes, so the useful signal is party position and named personal votes.
+    parsing: {difficulty: high}
+    key_fields: [date, bill, stage, vote_type (party/personal), party, ayes, noes, mp_name (personal)]
+    priority: 6
+
+  - id: legislation_api
+    name: NZ Legislation API (Parliamentary Counsel Office)
+    publisher: PCO
+    category: legislative
+    contains: Acts, Bills (government, member's, private), SLIs, with versions and formats. Bill stage metadata.
+    urls:
+      index:
+        - https://www.legislation.govt.nz/developer-api/
+        - https://www.legislation.govt.nz/learn-more/legislation-data/api-terms-of-use/
+      endpoints:
+        - https://api.legislation.govt.nz/v0/works
+        - https://api.legislation.govt.nz/v0/works/{work_id}/versions
+        - https://api.legislation.govt.nz/v0/versions/{version_id}
+    format: JSON (+ XML/PDF/HTML versions)
+    auth: "API key: email contact@pco.govt.nz. Free, rate-limited."
+    licence: free reuse (per API terms; CC BY 4.0 likely, verify)
+    fetch_mode: api_key
+    probe: {url: https://api.legislation.govt.nz/v0/works, result: "401 (key required)"}
+    priority: 5
+
+  # ----------------------------------------------------------------------
+  # 9. LOBBYING (no official register)
+  # ----------------------------------------------------------------------
+
+  - id: lobbying_status
+    name: Lobbying regulation status (no register)
+    publisher: n/a
+    category: lobbying
+    contains: >
+      NZ has no statutory lobbying register. History: Lobbying Disclosure Bill
+      2012 (Green member's bill, defeated at select committee). April 2023:
+      PM Hipkins asked the Speaker to revoke swipe-card access for business,
+      NGO and union representatives. Ministry of Justice draft voluntary
+      lobbyists' code of conduct (consultation closed 8 April 2024), with a
+      wider review of options. The Integrity Institute reports that policy
+      work was later frozen (unverified). Green Party Regulation of Lobbying
+      Bill, a member's bill with a register, Lobbying Integrity Commission and
+      stand-down rules (ballot/introduction status unverified). Feb 2024:
+      Speaker Brownlee approved about 4 lobbying-type swipe-card holders and
+      refused to publish the approved-visitor list (Parliamentary
+      Service/Speaker are largely outside the OIA).
+    urls:
+      examples:
+        - https://www.legislation.govt.nz/bill/member/2012/0015/latest/DLM4303301.html
+        - https://www.lawsociety.org.nz/assets/Law-Reform-Submissions/MOJ-Voluntary-code-of-conduct-for-lobbyists.pdf
+        - https://www.transparency.org.nz/blog/draft-voluntary-lobbying-code-of-conduct-lacks-substance
+        - https://www.1news.co.nz/2023/04/03/lobbying-in-parliament-new-rules-announced-by-hipkins/
+        - https://scoop.co.nz/stories/PA1207/S00343/parliament-access-card-holders.htm   # 2012 list of 15 approved visitors
+        - https://assets.nationbuilder.com/beachheroes/pages/94142/attachments/original/1790039072/Regulation_of_Lobbying_Bill.pdf
+    fetch_mode: manual
+    proxies:
+      - ministerial diaries (attendee organisations), the best proxy
+      - select committee submitters
+      - pecuniary register categories 3 (employment) and 5 (organisations seeking govt funding)
+      - Electoral Commission registered promoters (third-party campaigners)
+      - Integrity Institute "NZ Lobbying & Influence Register" (unofficial)
+      - charitydata.co.nz revolving-door tracker; Wikipedia biographies of ex-MPs and staffers
+      - Companies Office search for lobbying firms' directors and shareholders (e.g. government-relations firms)
+    priority: 4
+
+  # ----------------------------------------------------------------------
+  # 10. POLICY EVIDENCE
+  # ----------------------------------------------------------------------
+
+  - id: regulatory_impact_statements
+    name: Regulatory Impact Statements / Regulatory Analysis Summaries
+    publisher: Ministry for Regulation (took over from Treasury on 1 May 2024)
+    category: policy
+    contains: About 1,900+ RIS documents (2010-) searchable by agency and date, now alongside "Regulatory Analysis Summaries (RASs)". RISs name the affected parties and give cost/benefit estimates. Treasury-authored RISs also remain on treasury.govt.nz.
+    urls:
+      index:
+        - https://www.regulation.govt.nz/our-work/regulatory-impact-statements/search/      # 301 -> RAS search
+        - https://www.regulation.govt.nz/publications-and-resources/regulatory-analysis-summaries/search/
+        - "https://regulation.govt.nz/our-work/regulatory-impact-statements/search/?start={n}"
+        - https://www.treasury.govt.nz/publications/information-releases/regulatory-impact-statements   # 403 Cloudflare
+    format: HTML listing + PDF
+    auth: none
+    fetch_mode: direct
+    probe:
+      - {url: https://www.regulation.govt.nz/publications-and-resources/regulatory-analysis-summaries/search/, result: "200 128523"}
+      - {url: https://www.treasury.govt.nz/publications/information-releases/regulatory-impact-statements, result: "403 Cloudflare"}
+    parsing: {difficulty: medium (metadata) / high (content)}
+    key_fields: [title, agency, date, policy_area, bill_link, pdf_url]
+    priority: 4
+
+  - id: cabinet_papers_proactive
+    name: Cabinet papers and minutes (proactive release), DPMC and agencies
+    publisher: DPMC and each agency
+    category: policy
+    contains: >
+      Cabinet and committee papers and minutes released within about 30
+      business days of decisions (CO 23/4). Each agency publishes on its own
+      site. DPMC also publishes monthly "titles of advice" to the PM and the
+      National Security & Intelligence Minister.
+    urls:
+      index:
+        - https://www.dpmc.govt.nz/publications   # 403 Cloudflare
+      examples:
+        - https://www.dpmc.govt.nz/sites/default/files/2026-08/pr-titles-of-advice-pm-nsi-jul26.pdf   # 200 direct
+        - https://www.dpmc.govt.nz/sites/default/files/2026-07/pr-titles-of-advice-pm-nsi-jun26.pdf
+    format: PDF
+    auth: none
+    fetch_mode: browser
+    fetch_mode_files: direct
+    notes: >
+      There is no central index. Agency sites differ: MBIE, MfE and Transport
+      returned Incapsula challenges; Justice, MSD, IRD and Education were
+      direct; Health returned 403 Cloudflare. Build a per-agency crawler list
+      later.
+    priority: 5
+
+  - id: budget_documents
+    name: Budget documents (Summary of Initiatives, Estimates, Budget data)
+    publisher: The Treasury
+    category: policy
+    contains: Budget initiatives (new spending and savings, by Vote and Minister), Estimates of Appropriations, Budget Data workbooks (two Excel files with Estimates data), Supplementary Estimates.
+    urls:
+      index:
+        - https://budget.govt.nz/budget/2026/summary-initiatives/index.htm   # 403 Cloudflare
+        - https://www.budget.govt.nz/budget/2026/estimates/index.htm          # 403
+      examples:
+        - https://budget.govt.nz/budget/pdfs/summary-initiatives/b26-sum-initiatives.pdf   # 200 1.78MB direct
+        - https://www.budget.govt.nz/budget/pdfs/suppestimates/suppest26intro.pdf
+    format: PDF / XLSX
+    auth: none
+    fetch_mode: browser
+    fetch_mode_files: direct
+    notes: The URL of the Budget 2026 Data workbooks is not verified. Treasury distributional analysis of tax and benefit changes was not found as a standing publication (unverified). Check the Budget "Wellbeing/Fiscal" documents and the IRD/MSD RISs.
+    priority: 6
+
+  - id: statsnz_ade_api
+    name: Stats NZ Aotearoa Data Explorer (ADE) API
+    publisher: Stats NZ
+    category: impact_data
+    contains: Official statistics (CPI, HLFS employment, wages, Household Income and Living Survey (replaced HES), rents, population) for estimating effects on workers, renters and beneficiaries.
+    urls:
+      index:
+        - https://explore.data.stats.govt.nz/
+        - https://portal.apis.stats.govt.nz/
+        - https://portal.apis.stats.govt.nz/how-to-subscribe
+      endpoints:
+        - https://api.data.stats.govt.nz/rest/dataflow/all/all/latest      # 200 without key (structure)
+        - "https://api.data.stats.govt.nz/rest/data/{agency},{dataflow},{version}/{key}"   # 401 without key
+    format: SDMX (XML/JSON/CSV)
+    auth: "Subscription key: sign up at portal.apis.stats.govt.nz > Explore APIs > Aotearoa Data Explorer > Subscribe; key under Profile"
+    licence: CC BY 4.0 (Stats NZ standard; verify)
+    fetch_mode: api_key
+    probe:
+      - {url: https://api.data.stats.govt.nz/rest/dataflow/all/all/latest, result: "200 2143977"}
+      - {url: "https://api.data.stats.govt.nz/rest/data/STATSNZ,CPI_CPI_001,1.0/all?lastNObservations=1", result: "401"}
+    priority: 7
+
+  - id: msd_benefit_fact_sheets
+    name: MSD benefit fact sheets (quarterly)
+    publisher: Ministry of Social Development
+    category: impact_data
+    contains: Numbers of people on main benefits by type and region, quarterly.
+    urls:
+      index: [https://www.msd.govt.nz/about-msd-and-our-work/publications-resources/statistics/benefit/index.html]
+    format: HTML / XLSX / PDF
+    auth: none
+    fetch_mode: direct
+    probe: {url: https://www.msd.govt.nz/about-msd-and-our-work/publications-resources/statistics/benefit/index.html, result: "200 240315"}
+    priority: 8
+
+  # ----------------------------------------------------------------------
+  # 11. PROCUREMENT
+  # ----------------------------------------------------------------------
+
+  - id: gets_awarded_tenders
+    name: GETS completed/awarded tenders
+    publisher: MBIE NZ Government Procurement
+    category: procurement
+    contains: Tender notices and award notices (agency, supplier, amount where given).
+    urls:
+      index:
+        - https://www.gets.govt.nz/ExternalAwardedTenderList.htm
+        - https://www.gets.govt.nz/ExternalClosedTenderList.htm
+        - https://www.gets.govt.nz/ExternalIndex.htm
+    format: HTML
+    auth: none (supplier login for documents)
+    fetch_mode: direct
+    probe: {url: https://www.gets.govt.nz/ExternalAwardedTenderList.htm, result: "200 50389"}
+    parsing: {difficulty: medium}
+    key_fields: [tender_id, agency, title, award_date, supplier, supplier_nzbn, award_amount]
+    priority: 4
+
+  - id: mbie_procurement_open_data
+    name: NZ Government procurement award notices open data (GETS CSVs)
+    publisher: MBIE NZGPP
+    category: procurement
+    contains: CSVs of GETS award notices (award type, amount, supplier name and NZBN), region by tender, supplier data and product categories. Historic set covers 29 Jul 2014 - 30 Jun 2019. The current set covers 1 Jul 2019 - 1 Mar 2024 (as last reported; quarterly updates claimed).
+    urls:
+      index:
+        - https://www.mbie.govt.nz/cross-government-functions/new-zealand-government-procurement-and-property/open-data   # Incapsula
+        - "https://catalogue.data.govt.nz/api/3/action/package_show?id=new-zealand-government-procurement-award-notices"   # CKAN API direct
+      examples_stale:
+        - https://www.mbie.govt.nz/assets/Data-Files/NZGPP-GETS-Open-Data/GETS-award-notices.csv   # listed in data.govt.nz but 404 now
+    format: CSV
+    auth: none
+    licence: CC BY 3.0 NZ
+    cadence: quarterly (claimed)
+    fetch_mode: browser
+    probe:
+      - {url: https://www.mbie.govt.nz/assets/Data-Files/NZGPP-GETS-Open-Data/GETS-supplier-data.csv, result: "404 (moved)"}
+    priority: 5
+
+  - id: data_govt_nz_ckan
+    name: data.govt.nz catalogue (CKAN API)
+    publisher: DIA (data.govt.nz)
+    category: catalogue
+    contains: Metadata for government datasets (MP expenses, Ministers' expenses, procurement and more), with resource URLs.
+    urls:
+      index:
+        - https://catalogue.data.govt.nz/api/3/action/package_search?q={query}
+        - https://catalogue.data.govt.nz/api/3/action/package_show?id={name}
+    format: JSON
+    auth: none
+    fetch_mode: direct
+    probe:
+      - {url: "https://catalogue.data.govt.nz/api/3/action/package_show?id=member-of-parliament-expenses", result: "200 94210"}
+      - {url: "catalogue.data.govt.nz/dataset/... HTML and /resource/.../download/ files", result: "403 Incapsula"}
+    notes: The CKAN API is direct, but files hosted on catalogue.data.govt.nz are blocked. Follow resource URLs that point at the publisher's own host (e.g. www3.parliament.nz, dia.govt.nz).
+    priority: 3
+
+  # ----------------------------------------------------------------------
+  # 12. EXPENSES
+  # ----------------------------------------------------------------------
+
+  - id: mp_expenses
+    name: Disclosure of Members' expenses (quarterly)
+    publisher: Parliamentary Service and Office of the Clerk
+    category: expenses
+    contains: Per-MP travel (domestic and international) and accommodation (Wellington and out-of-Wellington) costs, quarterly.
+    coverage: 2009 onward (data.govt.nz dataset "member-of-parliament-expenses", 124 resources; latest seen Oct-Dec 2025).
+    urls:
+      index:
+        - https://www3.parliament.nz/en/mps-and-electorates/mps-expenses/   # HTML Radware
+        - "https://catalogue.data.govt.nz/api/3/action/package_show?id=member-of-parliament-expenses"
+      examples:
+        - https://www3.parliament.nz/media/12082/disclosure-of-members-expenses-from-1-october-to-31-december-2025.pdf   # 200 direct
+        - https://www3.parliament.nz/media/11282/disclosure-of-members-expenses-from-1-april-to-30-june-2024-xlsx.xlsx  # 200 direct
+        - https://www3.parliament.nz/media/11906/disclosure-of-members-expenses-from-1-april-to-30-june-2025-pdf.pdf
+      url_pattern: "https://www3.parliament.nz/media/{id}/disclosure-of-members-expenses-from-{period}[-pdf|-xlsx].{pdf|xlsx}"
+    format: XLSX + PDF
+    auth: none
+    licence: "data.govt.nz: 'No known New Zealand copyright-related restrictions on re-use'"
+    cadence: quarterly (about 2-3 months lag)
+    fetch_mode: direct
+    probe: {url: https://www3.parliament.nz/media/12082/disclosure-of-members-expenses-from-1-october-to-31-december-2025.pdf, result: "200 350684"}
+    parsing: {difficulty: low (XLSX)}
+    key_fields: [mp_name, party, quarter, domestic_travel, international_travel, wellington_accommodation, other_accommodation]
+    priority: 6
+
+  - id: ministers_expenses_dia
+    name: Ministers' expense releases (travel, accommodation, credit cards)
+    publisher: Department of Internal Affairs (Ministerial and Secretariat Services)
+    category: expenses
+    contains: Quarterly "Executive Expenses Disclosure" per Minister (domestic and international travel, accommodation, VIP transport), plus quarterly credit-card statements.
+    coverage: 2009 onward. Latest seen Apr-Jun 2026.
+    urls:
+      index:
+        - https://www.dia.govt.nz/Ministers-expense-releases
+        - https://www.dia.govt.nz/Ministers-expense-releases-recent-disclosures
+        - https://www.dia.govt.nz/Ministers-expense-releases---previous-disclosures
+        - https://www.dia.govt.nz/Ministers-credit-card-expenses
+      examples:
+        - "https://www.dia.govt.nz/diawebsite.nsf/Files/Ministers'-Expenses-2026/$file/Executive-Expenses-Disclosure-Apr-to-Jun-2026.xlsx"   # 200 direct
+        - "https://www.dia.govt.nz/diawebsite.nsf/Files/Ministers'-Expenses-2026/$file/Executive-Expenses-Disclosure-Jan-to-Mar-2026.pdf"
+    format: XLSX + PDF
+    auth: none
+    licence: "data.govt.nz 'ministers-expenses': Other licensing (check with agency)"
+    cadence: quarterly
+    fetch_mode: direct
+    probe:
+      - {url: https://www.dia.govt.nz/Ministers-expense-releases-recent-disclosures, result: "200 11708 (real page)"}
+      - {url: "...Executive-Expenses-Disclosure-Apr-to-Jun-2026.xlsx", result: "200 26620"}
+    parsing: {difficulty: low}
+    key_fields: [minister, quarter, domestic_travel, international_travel, trip_destination, purpose, accommodation, credit_card_items]
+    priority: 6
+
+  # ----------------------------------------------------------------------
+  # 13. CIVIL SOCIETY / JOURNALISM DATASETS
+  # ----------------------------------------------------------------------
+
+  - id: openbrief
+    name: OpenBrief NZ
+    publisher: Mnemosyne Ltd (Auckland). TINZ-associated civic tech.
+    category: secondary
+    contains: MP dossiers (donations, pecuniary interests, directorships, diaries), elections hub, lobby & influence section (organisations, spokespeople, media reach), corrections log. API and MCP server (account and API key).
+    urls:
+      index:
+        - https://openbrief.co.nz/
+        - https://openbrief.co.nz/docs/api
+        - https://openbrief.co.nz/docs/mcp
+        - https://openbrief.co.nz/methodology
+        - https://openbrief.co.nz/lobby
+        - https://openbrief.co.nz/mps/{id}
+    format: HTML / API JSON
+    auth: account + API key (free sign-up; paid plans exist)
+    licence: not stated; check /terms
+    fetch_mode: api_key
+    probe: {url: https://openbrief.co.nz/, result: "200 47359"}
+    notes: Use as a cross-check, not a primary source. Overlaps heavily with WoI scope, so talk to them before duplicating work.
+    priority: 3
+
+  - id: charitydata_publicdata_nz
+    name: PublicData NZ / CharityData NZ / NZXplorer
+    publisher: charitydata.co.nz (Mamba Ventures; NZXplorer MCP server)
+    category: secondary
+    contains: Party donations linked to NZX director roles; MP interests (943 declarations, "organisations seeking govt funding"); revolving-door tracker (220 former MPs, 103 with later roles); corporate-political-charity networks; ministerial diaries ("data coming soon").
+    urls:
+      index:
+        - https://charitydata.co.nz/parliament/party-donations
+        - https://charitydata.co.nz/public-insights/ministerial-diaries
+        - https://charitydata.co.nz/public-insights/revolving-door
+        - https://charitydata.co.nz/public-insights/mp-govt-funding
+        - https://charitydata.co.nz/charity-insights/corporate-political-networks
+    format: HTML. Bulk XLSX and API are behind a paid "Pro" tier.
+    licence: proprietary; site warns its AI-assisted analysis can contain errors
+    fetch_mode: direct
+    probe: {url: https://charitydata.co.nz/parliament/party-donations, result: "200 53450"}
+    priority: 4
+
+  - id: integrity_institute
+    name: The Integrity Institute (Bryce Edwards; formerly Democracy Project)
+    publisher: The Integrity Institute
+    category: secondary
+    contains: >-
+      "NZ Lobbying & Influence Register" (unofficial, AI-assisted and crowdsourced, over 220 entries). Political donations database back to 1996 (in development). Money-in-politics investigations (partnership with Newsroom).
+    urls:
+      index:
+        - https://theintegrityinstitute.substack.com/
+        - https://theintegrityinstitute.substack.com/p/unauthorised-nz-lobbying-and-influence
+        - https://theintegrityinstitute.substack.com/p/money-in-politics
+        - https://democracyproject.nz/            # older Democracy Project site (200)
+      redirects: ["https://www.democracyproject.org.nz/ -> theintegrityinstitute.substack.com"]
+    format: HTML (Substack); register format not checked
+    licence: not stated
+    fetch_mode: direct
+    priority: 4
+
+  - id: transparency_international_nz
+    name: Transparency International New Zealand
+    publisher: TINZ
+    category: secondary
+    contains: Commentary and analysis on lobbying, procurement open data and integrity; fraud and corruption monitor (with OpenBrief).
+    urls:
+      index:
+        - https://www.transparency.org.nz/
+        - https://transparency.org.nz/blog/four-years-of-open-procurement-data
+        - https://www.transparency.org.nz/blog/lets-level-the-lobbying-playing-field---campaign-launch
+    format: HTML
+    fetch_mode: direct
+    probe: {url: https://www.transparency.org.nz/, result: "200 48359"}
+    priority: 7
+
+  - id: taxpayers_union
+    name: New Zealand Taxpayers' Union
+    publisher: Taxpayers' Union
+    category: secondary
+    contains: Analysis of MPs' expenses and government spending (e.g. "MPs' Expenses in Numbers").
+    urls:
+      index:
+        - https://www.taxpayers.org.nz/
+        - https://www.taxpayers.org.nz/_mps_expenses_numbers
+    format: HTML
+    fetch_mode: direct
+    probe: {url: https://www.taxpayers.org.nz/_mps_expenses_numbers, result: "200 107964 (Cloudflare JS present but page served)"}
+    priority: 8
+
+  - id: media_and_academic
+    name: Media interactives and academic datasets
+    publisher: various
+    category: secondary
+    contains: >
+      NZ Herald "Luxury gifts, property and debt: Search your MP's financial and
+      legal interests" (premium); NZ Herald "Money in Politics" insights page;
+      2014 candidate-donation interactive. Victoria University working paper
+      WP 20-05 "Patterns of political donations in New Zealand under MMP"
+      (1996-2019 data). Policy Quarterly "Who's donating? To whom? Why?". News
+      sites (RNZ, Stuff, Spinoff, Newsroom, interest.co.nz) are reachable
+      directly but no reusable datasets were found.
+    urls:
+      examples:
+        - https://www.nzherald.co.nz/nz/luxury-gifts-property-and-debt-search-your-mps-financial-and-legal-interests/premium/ZOLM2NZJRNDWBN5SK3ROUPGPSU/
+        - https://insights.nzherald.co.nz/article/money-in-politics/
+        - https://vuw-web.matrix.squiz.cloud/__data/assets/pdf_file/0010/1908226/WP-20-05-patterns-of-political-donations-in-New-Zealand-under-MMP.pdf
+        - https://ojs.victoria.ac.nz/pq/article/view/6818
+        - https://www.nationaltribune.com.au/who-has-most-access-to-the-top-what-5-years-of-transport-ministers-diaries-reveal/   # academic study of NZ transport ministers' diaries 2017-2022 (11,079 meetings)
+    fetch_mode: direct
+    licence: varies / copyright
+    priority: 8

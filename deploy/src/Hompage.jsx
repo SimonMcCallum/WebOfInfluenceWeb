@@ -6,13 +6,12 @@ import './Hompage.css';
 
 const HomePage = () => {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
 
-  //Handld logout functionality
   const handleLogout = async () => {
     try {
       await logout();
-      navigate('/login', { replace: true });
+      navigate('/', { replace: true });
     } catch (e) {
       console.error(e);
       alert('Failed to log out, please try again.');
@@ -24,16 +23,29 @@ const HomePage = () => {
       {/* Header with Navigation */}
       <header className="header">
         <div className="header-content">
-          <h1 className="title">Web of Influence Research Homepage</h1>
+          <h1 className="title">Web of Influence Research</h1>
           <nav className="header-nav">
-            <a href="/webofinfluence/#/settings" className="nav-button settings-button" target="_blank" rel="noopener noreferrer">
-              <span className="button-icon">⚙️</span>
-              Settings
-            </a>
-            <button onClick={handleLogout} className="nav-button logout-button">
-              <span className="button-icon">🚪</span>
-              Logout
-            </button>
+            <Link to="/" className="nav-button settings-button">
+              <span className="button-icon">🏠</span>
+              Home
+            </Link>
+            {user ? (
+              <>
+                <a href="/#/settings" className="nav-button settings-button" target="_blank" rel="noopener noreferrer">
+                  <span className="button-icon">⚙️</span>
+                  Settings
+                </a>
+                <button onClick={handleLogout} className="nav-button logout-button">
+                  <span className="button-icon">🚪</span>
+                  Logout
+                </button>
+              </>
+            ) : (
+              <Link to="/login" className="nav-button logout-button">
+                <span className="button-icon">🔑</span>
+                Sign in to edit
+              </Link>
+            )}
           </nav>
         </div>
       </header>
@@ -42,6 +54,22 @@ const HomePage = () => {
       <div className="main-navigation">
         <h2 className="navigation-title">Explore the Data</h2>
         <div className="navigation-cards">
+          <Link to="/influence" className="nav-card profile-card">
+            <div className="card-icon">🕸️</div>
+            <div className="card-content">
+              <h3 className="card-title">Follow the Money</h3>
+              <p className="card-description">
+                Every current MP's declared company interests, gifts and sponsored travel, donations and ministerial
+                meetings — with the organisations where those threads cross.
+              </p>
+              <div className="card-features">
+                <span className="feature-tag">Pecuniary Register 2023–2026</span>
+                <span className="feature-tag">Network Graph</span>
+                <span className="feature-tag">Source-linked</span>
+              </div>
+            </div>
+            <div className="card-arrow">→</div>
+          </Link>
           <Link to="/donations-overview" className="nav-card donations-card">
             <div className="card-icon">💰</div>
             <div className="card-content">

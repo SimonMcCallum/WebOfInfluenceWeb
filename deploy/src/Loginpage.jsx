@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from './auth/AuthProvider';
-import './LoginPage.css';
+import './Loginpage.css';
 
 const LoginPage = () => {
-  const { loginEmail, loginGoogle } = useAuth();
+  const { loginEmail } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -12,7 +12,7 @@ const LoginPage = () => {
 
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || '/home';
+  const from = location.state?.from?.pathname || '/research';
 
   const handleEmailLogin = async (e) => {
     e.preventDefault();
@@ -117,6 +117,9 @@ const LoginPage = () => {
               )}
             </button>
           </form>
+          <p style={{ textAlign: 'center', marginTop: '1rem', fontSize: '0.9rem' }}>
+            <Link to="/">← Back to public site</Link>
+          </p>
         </div>
       </div>
     </div>

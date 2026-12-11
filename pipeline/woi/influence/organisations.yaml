@@ -1,0 +1,421 @@
+# Organisations that appear in ministerial diaries, by category.
+# "Name | alias | alias". Single-word names and aliases match case-sensitively,
+# so "Vector" is the company and "vector" is not. Categories are our reading of
+# what each body is, not a finding about its conduct. Edit freely, then rerun
+# `woi influence build`.
+business:
+  - Air New Zealand | Air NZ | AirNZ
+  - Auckland Airport | Auckland International Airport
+  - Christchurch Airport
+  - Wellington Airport
+  - Dunedin Airport
+  - Fonterra
+  - Zespri | ZESPRI
+  - ANZ | ANZ Bank | ANZ NZ
+  - ASB | ASB Bank
+  - BNZ | Bank of New Zealand | Bank of NZ
+  - Westpac
+  - Kiwibank
+  - TSB
+  - Heartland Bank
+  - Rabobank
+  - SBS Bank
+  - The Co-operative Bank | Co-operative Bank
+  - Nelson Building Society
+  - IAG
+  - Suncorp
+  - Tower Insurance | Tower Limited
+  - AA Insurance
+  - Asteron Life
+  - AIA NZ | AIA
+  - Southern Cross
+  - nib
+  - Partners Life
+  - FMG
+  - Spark
+  - One NZ | One New Zealand | Vodafone
+  - 2degrees | 2Degrees
+  - Chorus
+  - Meridian Energy | Meridian
+  - Mercury Energy | Mercury NZ | Mercury
+  - Genesis Energy | Genesis
+  - Contact Energy
+  - Vector | Vector Limited
+  - Powerco | PowerCo
+  - Clarus | Firstgas
+  - Octopus Energy
+  - Todd Energy | Todd Corporation | Todd Capital
+  - Lodestone Energy
+  - Hiringa Energy
+  - BlueFloat Energy
+  - Methanex
+  - OMV
+  - Beach Energy
+  - BP
+  - Z Energy
+  - Channel Infrastructure
+  - OceanaGold
+  - Bathurst Resources
+  - Trans-Tasman Resources
+  - Federation Mining
+  - NZ Steel | New Zealand Steel | BlueScope
+  - NZ Aluminium Smelter | New Zealand Aluminium Smelters | Tiwai Point | Rio Tinto
+  - McKechnie Aluminium
+  - Winstone Wallboards
+  - Fletcher Building | Fletcher Construction | Fletchers
+  - Fulton Hogan
+  - Downer
+  - Beca | BECA
+  - Aurecon
+  - Arup
+  - WSP
+  - Acciona
+  - Ghella
+  - Naylor Love
+  - Winton Land
+  - Kiwi Property
+  - Bayleys
+  - Barfoot & Thompson
+  - Harcourts
+  - CBRE
+  - EasyBuild | Easy Build
+  - Summerset
+  - Ryman Healthcare | Ryman
+  - Metlifecare
+  - Oceania Healthcare
+  - Heritage Lifecare | Heritage Life care
+  - Arvida
+  - Bupa
+  - Evolution Healthcare
+  - New Zealand Health Group | NZ Health Group
+  - Pfizer
+  - AstraZeneca
+  - GSK
+  - Fisher & Paykel Healthcare | Fisher and Paykel Healthcare | Paykel Healthcare
+  - Queenstown Airport
+  - Manawa Energy
+  - HW Richardson Group | HR Richardson Group
+  - Winstone Pulp
+  - Craigmore Sustainables
+  - Cue Environment
+  - AbbVie | Abbvie
+  - Novartis
+  - Roche Products
+  - MSD New Zealand
+  - Johnson & Johnson
+  - Philip Morris
+  - British American Tobacco
+  - Imperial Brands
+  - Woolworths
+  - Foodstuffs
+  - Costco
+  - The Warehouse | Warehouse Group
+  - Briscoes
+  - Bunnings
+  - DB Breweries
+  - Lion NZ | Lion Breweries
+  - Coca-Cola
+  - Tetra Pak
+  - Compass Group
+  - Serco
+  - Allied Security
+  - SkyCity | SKYCITY | Sky City
+  - Google
+  - Meta | Facebook
+  - Amazon Web Services | Amazon | AWS
+  - Microsoft
+  - Apple
+  - TikTok
+  - Uber
+  - Airbnb | Air B&B
+  - Trade Me
+  - Xero | XERO
+  - Datacom
+  - Rocket Lab
+  - Mastercard
+  - Visa Worldwide
+  - Afterpay
+  - Revolut | REVOLUT
+  - Sharesies
+  - Simplicity
+  - Akahu
+  - Hnry | HNRY
+  - Dawn Aerospace
+  - Airbus
+  - Boeing
+  - Lockheed Martin
+  - Ballance Agri-Nutrients | Ballance
+  - Ravensdown
+  - Silver Fern Farms
+  - Alliance Group
+  - AFFCO
+  - Synlait
+  - Open Country Dairy
+  - a2 Milk
+  - Talley's
+  - Sanford
+  - Sealord
+  - Oji Fibre Solutions | OJI Fibre Solutions
+  - Freightways
+  - Mainfreight
+  - Auckland One Rail
+  - Port of Tauranga | Ports of Tauranga
+  - Infratil
+  - Amber Infrastructure
+  - Morrison & Co
+  - Jarden
+  - Forsyth Barr
+  - Craigs Investment Partners
+  - Goldman Sachs
+  - BlackRock
+  - Deloitte
+  - KPMG
+  - PwC
+  - Ernst & Young | EY
+  - McKinsey
+  - Castalia
+  - Russell McVeagh | Russel McVeagh
+  - Chapman Tripp
+  - Bell Gully
+  - Simpson Grierson
+  - MinterEllisonRuddWatts | Minter Ellison Rudd Watts
+  - Frontier Economics
+  - BestStart | Best Start
+  - Kindercare
+  - RCP
+  - EROAD
+  - United Airlines
+  - Qantas
+  - RealNZ
+  - Serviceworks
+  - WM New Zealand
+  - EnviroWaste | Enviro NZ
+lobbying_firm:
+  - Saunders Unsworth | Saunders and Unsworth
+  - Sherson Willis
+  - Lillis Clark
+  - Thompson Lewis
+  - Capital Government Relations
+  - SenateSHJ
+  - Iron Duke Partners
+  - Silvereye
+industry_body:
+  - BusinessNZ | Business NZ | Business New Zealand
+  - Employers and Manufacturers Association | Employers and Manufactures Association | Employers and Manufacturers' Association | EMA
+  - Business Central
+  - Business Canterbury
+  - Business South
+  - Federated Farmers | Fed Farmers | FedFarmers
+  - Groundswell NZ | Groundswell
+  - DairyNZ | Dairy NZ
+  - Beef + Lamb New Zealand | Beef + Lamb | Beef & Lamb | Beef&Lamb | Beef and Lamb
+  - Horticulture NZ | Horticulture New Zealand | HortNZ
+  - Dairy Companies Association | DCANZ
+  - Meat Industry Association
+  - Apiculture NZ | Apiculture New Zealand
+  - Seafood New Zealand | Seafood NZ
+  - Aquaculture New Zealand | Aquaculture NZ
+  - Animal and Plant Health NZ | Animal Plant Health New Zealand
+  - Forest Owners Association | Forestry Owners Association
+  - Motor Caravan Association
+  - Auckland Business Chamber | Auckland Chamber of Commerce
+  - Chinese Building Industry Association
+  - Wood Processors and Manufacturers Association | Wood Processors Manufacturing Association
+  - Principals Federation | Principals' Federation
+  - Irrigation NZ | IrrigationNZ
+  - Property Council | Property Council New Zealand
+  - Infrastructure New Zealand | Infrastructure NZ
+  - Master Builders | Registered Master Builders
+  - Certified Builders
+  - Master Electricians
+  - Master Plumbers
+  - Civil Contractors New Zealand | Civil Contractors | CCNZ
+  - Construction Sector Accord
+  - Building Industry Federation
+  - Plumbing Products Industry Group
+  - Aggregate and Quarry Association | Aggregate and Quarry
+  - Straterra
+  - Minerals West Coast
+  - Energy Resources Aotearoa | Energy Resources
+  - Electricity Networks Aotearoa
+  - Electricity Retailers' Association | ERANZ
+  - Electricity Retailers and Generators Association
+  - Major Electricity Users Group | Major Electricity Users' Group | MEUG
+  - Sustainable Business Council
+  - Climate Leaders Coalition
+  - Drive Electric
+  - Motor Trade Association | MTA
+  - Motor Industry Association | MIA
+  - Imported Motor Vehicle Industry Association
+  - Automobile Association | AA
+  - Transporting New Zealand
+  - National Road Carriers
+  - BARNZ
+  - NZ Airports Association | New Zealand Airports Association | NZ Airports
+  - Aviation NZ | Aviation New Zealand
+  - Airlines for Australia and New Zealand | A4ANZ
+  - Retail NZ | RetailNZ
+  - Hospitality NZ | Hospitality New Zealand
+  - Restaurant Association
+  - Tourism Industry Aotearoa
+  - Business Events Industry Aotearoa
+  - Holiday Parks New Zealand
+  - Brewers Association
+  - Spirits New Zealand | Spirits NZ
+  - Alcohol Beverages Council
+  - Food and Grocery Council | Food & Grocery | Food and Groceries Council
+  - Vaping Industry Association
+  - NZ Banking Association | New Zealand Banking Association | NZ Banking Assoc | Bankers Association | NZBA
+  - Financial Services Federation
+  - Financial Services Council
+  - Insurance Council | ICNZ
+  - Insurance Brokers Association
+  - Payments NZ
+  - INFINZ
+  - Corporate Taxpayers Group
+  - NZTech
+  - Tech Users Association | TUANZ
+  - NZ Telecommunications Forum | TCF
+  - Digital Health Association
+  - Medicines New Zealand | Medicines NZ
+  - Medical Technology Association | Medical Technology Assn | MTANZ
+  - Natural Health Products NZ | Natural Health Alliance
+  - Consumer Health Products NZ
+  - Pharmacy Guild
+  - Aged Care Association
+  - Retirement Villages Association
+  - Home and Community Health Association
+  - GenPro
+  - Early Childhood Council
+  - Real Estate Institute | REINZ
+  - Property Investors Federation
+  - Property Institute
+  - Urban Development Institute | UDINZ
+  - Community Housing Aotearoa
+  - Mortgage Advisers Association
+  - Scaffolding, Access and Rigging
+  - Shipping Federation
+  - Thoroughbred Racing
+  - Harness Racing NZ | Harness Racing New Zealand
+  - Greyhound Racing NZ | Greyhound Racing New Zealand
+  - NZ Private Capital
+  - Angel Association | Angels Association
+  - Fintech NZ | FintechNZ
+  - Council of Licenced Firearms Owners | COLFO
+  - American Chamber of Commerce | AmCham
+think_tank_or_advocacy:
+  - The New Zealand Initiative | NZ Initiative | New Zealand Initiative
+  - Taxpayers' Union | Taxpayers Union
+  - Free Speech Union
+  - Hugo Group | HUGO
+  - Committee for Auckland
+  - The Aotearoa Circle | Aotearoa Circle
+  - Maxim Institute
+  - Helen Clark Foundation
+  - Family First
+  - Hobson's Pledge
+  - Consumer NZ
+  - Greenpeace
+  - Forest & Bird | Forest and Bird
+  - Environmental Defence Society
+  - WWF
+  - SPCA
+  - Animal Policy International
+  - Action for Smokefree 2025 | Action on Smoking and Health | ASH
+  - Grey Power
+  - Howard League
+  - Sensible Sentencing Trust
+  - Transparency International
+union:
+  - Council of Trade Unions | CTU | NZCTU
+  - Public Service Association | PSA
+  - New Zealand Nurses Organisation | NZNO
+  - Association of Salaried Medical Specialists | ASMS
+  - Post Primary Teachers' Association | PPTA
+  - New Zealand Educational Institute | NZEI
+  - E tū | E Tu
+  - Meat Workers Union | Meatworkers Union
+  - Amalgamated Workers Union | Amalgamated Worker's Union | AWUNZ
+  - Dairy Workers Union
+  - Maritime Union
+  - Rail and Maritime Transport Union | RMTU
+  - FIRST Union
+  - Unite Union
+  - Police Association
+  - Corrections Association
+  - Air Line Pilots Association
+  - Tertiary Education Union
+ngo_or_charity:
+  - Age Concern
+  - Muslim Association of Canterbury | Muslim Association Canterbury
+  - Alzheimers NZ
+  - Dementia NZ
+  - Heart Foundation
+  - Cancer Society
+  - Breast Cancer Foundation
+  - Bowel Cancer New Zealand | Bowel Cancer NZ
+  - Whānau Āwhina Plunket | Plunket Immunisation
+  - St John | Hato Hone
+  - Wellington Free Ambulance
+  - Salvation Army
+  - Auckland City Mission
+  - Wellington City Mission
+  - Red Cross
+  - Victim Support
+  - Women's Refuge
+  - Movember
+  - Gumboot Friday | I Am Hope
+  - Mental Health Foundation
+  - Netsafe
+  - Barnardos | Barnados
+  - Save the Children
+  - Rural Women
+  - Māori Women's Welfare League | Maori Women's Welfare League | Maori Women’s Welfare League
+  - Rata Foundation | Rātā Foundation
+  - Drug Foundation
+  - Royal Society Te Apārangi
+professional_body:
+  - New Zealand Law Society | NZ Law Society | Law Society
+  - NZ Bar Association | New Zealand Bar Association
+  - Law Association
+  - Engineering NZ | Engineering New Zealand
+  - Association of Consulting Engineers
+  - Planning Institute
+  - Chartered Accountants Australia | CA ANZ
+  - New Zealand Medical Association
+  - Royal New Zealand College of General Practitioners | RNZCGP
+  - RANZCP
+  - New Zealand Dental Association | NZDA
+  - Rural Health Network
+iwi_or_maori_organisation:
+  - National Iwi Chairs Forum | National Iwi Chairs | Iwi Chairs Forum | NICF
+  - Te Rūnanga o Ngāi Tahu | Te Rūnanga o Ngai Tahu | Ngāi Tahu | Ngai Tahu
+  - Waikato-Tainui | Waikato Tainui
+  - Ngāti Whātua Ōrākei
+  - Ngāpuhi | Ngapuhi
+  - Ngāti Toa | Ngati Toa
+  - Federation of Māori Authorities | FOMA
+  - Te Arawa Lakes Trust
+  - Whakatohea Māori Trust Board
+local_government:
+  - Local Government New Zealand | Local Government NZ | LGNZ
+  - Taituarā
+  - Auckland Transport
+  - Tātaki Auckland Unlimited
+state_owned:
+  - KiwiRail | Kiwirail
+  - Transpower
+  - NZ Post | New Zealand Post
+  - Ports of Auckland | Port of Auckland
+  - Watercare
+  - City Rail Link
+  - MetService
+  - Plant & Food Research | Plant and Food Research
+  - Pāmu | Landcorp
+  - Airways Corporation
+# Matched first so they are never mistaken for an outside organisation.
+not_external:
+  - ASB Classic | ASB Tennis Classic | ASB Polyfest | ASB PolyFest | ASB Classic Men's
+  - Microsoft Teams
+  - Barfoot & Thompson Auckland Cup
+  - Westpac Rescue

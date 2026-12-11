@@ -1,0 +1,57 @@
+# Who a policy can help or hurt. Two kinds:
+#   population: groups of people, with a size so effects can be population-weighted
+#   sector:     industries (ANZSIC 2006 divisions), which donors and declared
+#               company interests are mapped onto
+#
+# population_estimate: ROUGH, HAND-ENTERED APPROXIMATIONS — NOT YET VERIFIED.
+# `source` names where the real figure should come from (Stats NZ / MSD / IRD).
+# Replace each with the published figure (and its table reference) before any
+# alignment score is published: these weights drive the "public interest"
+# side of the score. `woi policy seed` stores them with basis 'unverified'.
+groups:
+  # ── population groups ───────────────────────────────────────────────────
+  - {code: wage_earners, kind: population, name: Employees / wage and salary earners, population_estimate: 2400000, source: "Stats NZ HLFS employed, excl. self-employed"}
+  - {code: low_income_households, kind: population, name: Low-income households (bottom quintile), population_estimate: 1050000, source: "Stats NZ HES, people in bottom equivalised-income quintile"}
+  - {code: beneficiaries, kind: population, name: Main-benefit recipients, population_estimate: 390000, source: "MSD benefit fact sheets, working-age main benefits"}
+  - {code: superannuitants, kind: population, name: NZ Super recipients, population_estimate: 960000, source: "MSD"}
+  - {code: renters, kind: population, name: Renting households (people), population_estimate: 1700000, source: "Census 2023: ~1/3 of households rent"}
+  - {code: homeowners, kind: population, name: Owner-occupiers, population_estimate: 3100000, source: "Census 2023"}
+  - {code: landlords, kind: population, name: Residential landlords / property investors, population_estimate: 250000, source: "IRD rental income filers (approx.)"}
+  - {code: first_home_buyers, kind: population, name: Prospective first-home buyers, population_estimate: 300000, source: "estimate"}
+  - {code: students, kind: population, name: Tertiary students, population_estimate: 400000, source: "MoE"}
+  - {code: children, kind: population, name: Children (0–17), population_estimate: 1150000, source: "Stats NZ"}
+  - {code: maori, kind: population, name: Māori, population_estimate: 900000, source: "Stats NZ 2023 Census ethnicity"}
+  - {code: pacific, kind: population, name: Pacific peoples, population_estimate: 450000, source: "Stats NZ 2023 Census ethnicity"}
+  - {code: disabled_people, kind: population, name: Disabled people, population_estimate: 850000, source: "Stats NZ Disability Survey"}
+  - {code: patients, kind: population, name: Health-system users, population_estimate: 5300000, source: "everyone"}
+  - {code: taxpayers_general, kind: population, name: Taxpayers / general public (fiscal cost), population_estimate: 5300000, source: "everyone"}
+  - {code: future_generations, kind: population, name: Future generations (climate, environment, debt), population_estimate: 5300000, source: "everyone — weight is a modelling choice; see methodology"}
+  - {code: small_business_owners, kind: population, name: Self-employed / small-business owners, population_estimate: 350000, source: "Stats NZ HLFS self-employed"}
+  - {code: unionised_workers, kind: population, name: Union members, population_estimate: 400000, source: "Registered unions returns"}
+
+  # ── sectors (ANZSIC 2006 divisions + finer groups that recur in donations) ─
+  - {code: agriculture, kind: sector, anzsic_code: A01, name: Agriculture (dairy, sheep & beef, horticulture)}
+  - {code: forestry_fishing, kind: sector, anzsic_code: A03, name: Forestry, fishing & aquaculture}
+  - {code: mining, kind: sector, anzsic_code: B, name: Mining, oil & gas}
+  - {code: manufacturing, kind: sector, anzsic_code: C, name: Manufacturing (incl. food processing, steel, aluminium)}
+  - {code: energy_utilities, kind: sector, anzsic_code: D, name: Electricity, gas, water & waste}
+  - {code: construction, kind: sector, anzsic_code: E, name: Construction}
+  - {code: property_development, kind: sector, anzsic_code: L67, name: Property development & real estate investment}
+  - {code: wholesale_retail, kind: sector, anzsic_code: F-G, name: Wholesale & retail trade (incl. supermarkets)}
+  - {code: hospitality_tourism, kind: sector, anzsic_code: H, name: Accommodation, food services & tourism}
+  - {code: transport_logistics, kind: sector, anzsic_code: I, name: Transport, postal & warehousing (incl. ports, airlines)}
+  - {code: media_telecom, kind: sector, anzsic_code: J, name: Information, media & telecommunications}
+  - {code: banking_finance, kind: sector, anzsic_code: K62, name: Banking & finance}
+  - {code: insurance, kind: sector, anzsic_code: K63, name: Insurance}
+  - {code: professional_services, kind: sector, anzsic_code: M, name: Professional services (law, accounting, consulting, lobbying)}
+  - {code: private_health, kind: sector, anzsic_code: Q86, name: Private health & aged care}
+  - {code: private_education, kind: sector, anzsic_code: P, name: Private education}
+  - {code: tobacco_vaping, kind: sector, name: Tobacco & vaping}
+  - {code: alcohol, kind: sector, name: Alcohol}
+  - {code: gambling, kind: sector, name: Gambling & racing}
+  - {code: firearms_hunting, kind: sector, name: Firearms & hunting}
+  - {code: pharmaceuticals, kind: sector, name: Pharmaceuticals}
+  - {code: charter_schools, kind: sector, name: Charter / partnership school operators}
+  - {code: iwi_entities, kind: sector, name: Iwi & Māori business entities}
+  - {code: unions, kind: sector, name: Trade unions}
+  - {code: nonprofits, kind: sector, name: Charities & community organisations}
