@@ -1,6 +1,16 @@
-# Web of Influence — single combined image (nginx + php-fpm)
-# Built by docker-compose on the host; routed via nginx-proxy-manager.
+# Web of Influence — multi-stage build
+# Stage 1: build the React app with Node
+# Stage 2: package nginx + php-fpm with the pre-built assets
 
+# ─── Stage 1: React build ────────────────────────────────────────
+FROM node:20-alpine AS web-build
+WORKDIR /src
+COPY deploy/package.json deploy/package-lock.json* ./
+RUN npm install --no-audit --no-fund
+COPY deploy/ ./
+RUN npm run build
+
+# ─── Stage 2: runtime image ──────────────────────────────────────
 FROM php:8.3-fpm-alpine
 
 RUN apk add --no-cache nginx supervisor curl ca-certificates \
@@ -9,8 +19,8 @@ RUN apk add --no-cache nginx supervisor curl ca-certificates \
 
 WORKDIR /var/www/html
 
-# Pre-built React assets and runtime config
-COPY deploy/dist/         /var/www/html/
+# React assets built in stage 1
+COPY --from=web-build /src/dist/ /var/www/html/
 COPY deploy/app-config.js /var/www/html/app-config.js
 
 # PHP API (config.php returns [] — secrets come from env at runtime)
