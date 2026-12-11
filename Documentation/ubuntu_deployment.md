@@ -1,7 +1,7 @@
 # Deploying Web of Influence to ludogogy (Ubuntu + Docker)
 
 Target: `https://woi.simonmccallum.org.nz` served from the homelab at
-`ludogogy` (192.168.1.64, Ubuntu 24.04). TLS terminates at
+`ludogogy` (home server, Ubuntu 24.04). TLS terminates at
 nginx-proxy-manager (NPM); the app itself is one combined `nginx + php-fpm`
 container that talks to a MariaDB sidecar.
 
